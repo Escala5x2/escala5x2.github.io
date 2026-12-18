@@ -1495,10 +1495,15 @@ window.RealSource = store => {
   }
   const COLUMNS={id:["MATRICULA","MATR_SAP","MATR SAP","MATRICULA SAP"],name:["NOME","NOME_TECNICO","NOME DO TECNICO"],supervisor:["SUPERVISOR","NOME_SUPERVISOR"],coordinator:["COORDENADOR","NOME_COORDENADOR"],area:["AT","AREA"],
     status:["STATUS","SITUACAO"],birthday:["DATA NASC","DATA NASC.","DATA DE NASCIMENTO","NASCIMENTO"]};
+  // Devolve mês e dia, ou null quando a célula não tem uma data de nascimento possível.
   function birthday(text) {
-    if(/^\d+(\.\d+)?$/.test(text)) return new Date(Date.UTC(1899,11,30)+Math.floor(Number(text))*86400000).toISOString().slice(5,10);
-    const m=text.match(/^(\d\d?)\/(\d\d?)\/\d{2,4}$/);
-    return m?m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0"):null;
+    const number=/^\d+(\.\d+)?$/.test(text)?Number(text):null;
+    if(number>=3654 && number<60000) return new Date(Date.UTC(1899,11,30)+Math.floor(number)*86400000).toISOString().slice(5,10);
+    const m=text.match(/^(\d\d?)[\/.-](\d\d?)[\/.-](\d{4}|\d\d)(?!\d)/) || text.match(/^(\d\d?)(\d\d)((?:19|20)\d\d)$/);
+    const iso=text.match(/^(\d{4})-(\d\d)-(\d\d)(?!\d)/);
+    const [day,month]=m?[+m[1],+m[2]]:iso?[+iso[3],+iso[2]]:[0,0];
+    if(month<1 || month>12 || day<1 || day>new Date(Date.UTC(2000,month,0)).getUTCDate()) return null;
+    return String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
   }
   function readRoster(rows) {
     const head=rows.find(r=>Object.values(r).some(Boolean))||{}, where={};
@@ -1508,7 +1513,7 @@ window.RealSource = store => {
     const missing=["id","name","supervisor","coordinator","area"].filter(f=>!where[f]);
     if(missing.length) throw Error(`Faltam colunas na aba ${config.aba}: ${missing.map(f=>COLUMNS[f].join(" ou ")).join(", ")}. Títulos encontrados: ${Object.values(head).filter(Boolean).join(", ")}.`);
     const list=rows.slice(rows.indexOf(head)+1).map(r=>Object.fromEntries(Object.keys(COLUMNS).map(f=>[f,where[f]?r[where[f]]||"":""]))).filter(r=>r.name);
-    const managers=new Map(), techs=new Map(), count={noId:0,repeated:0,same:0,noArea:0}, unknown=new Map();
+    const managers=new Map(), techs=new Map(), count={noId:0,repeated:0,same:0,noArea:0,badDate:0}, unknown=new Map();
     const manager=(role,name,parent)=>{
       const id=(role==="coordenador"?"C:":"S:")+plain(name);
       if(!managers.has(id)) managers.set(id,{id,name,role,parent,area:"—",status:"ativo",line:0});
@@ -1542,7 +1547,9 @@ window.RealSource = store => {
         while(techs.has(id+"-"+n)) n++;
         id+="-"+n;
       }
-      techs.set(id,{id,badge:r.id?id:"Sem matrícula",name:r.name,role:"tecnico",parent:r.parent,coordinator:r.boss,area,status,line:techs.size+1,birthday:birthday(r.birthday)});
+      const born=birthday(r.birthday);
+      if(!born && /[1-9]/.test(r.birthday)) count.badDate++;
+      techs.set(id,{id,badge:r.id?id:"Sem matrícula",name:r.name,role:"tecnico",parent:r.parent,coordinator:r.boss,area,status,line:techs.size+1,birthday:born});
     }
     if(!techs.size) throw Error("A aba "+config.aba+" não tem técnicos para mostrar.");
     const say=(n,one,many)=>n?[n+" "+(n===1?one:many)]:[];
@@ -1550,6 +1557,7 @@ window.RealSource = store => {
       ...say(count.repeated,"matrícula está repetida para pessoas diferentes.","matrículas estão repetidas para pessoas diferentes."),
       ...say(count.same,"linha repetida foi ignorada.","linhas repetidas foram ignoradas."),
       ...say(count.noArea,"ativo está sem AT e ficou fora da geração.","ativos estão sem AT e ficaram fora da geração."),
+      ...say(count.badDate,"técnico está com a data de nascimento inválida e não terá aviso de aniversário.","técnicos estão com a data de nascimento inválida e não terão aviso de aniversário."),
       ...Array.from(unknown,([s,n])=>`STATUS "${s}" não foi reconhecido (${n}). Essas pessoas não contam como ativas.`)];
     return [...managers.values(),...techs.values()];
   }
@@ -1894,6 +1902,10 @@ window.FolderSource = (() => {
       $("identity").innerHTML = `<span>${esc(me.name)} · ${roles[me.role]}</span>${source.logout?'<button id="logout">Sair</button>':""}`;
       if(source.logout) $("logout").onclick=()=>source.logout();
       $("footer").textContent = "Os indicadores usam os dias previstos na escala publicada.";
+      if(source.local) {
+        $("footer").innerHTML=`<span>${esc(source.about)}</span><button id="refresh" class="text-button">Ler de novo</button>`;
+        $("refresh").onclick=()=>start();
+      }
       if(source===window.FolderSource) {
         $("footer").innerHTML=`<span>Dados reais lidos de "${esc(source.name)}", neste computador. Nada é enviado pela internet.</span><span><button id="refresh" class="text-button">Ler de novo</button><button id="leave" class="text-button">Desconectar</button></span>`;
         $("refresh").onclick=()=>start();
@@ -1969,8 +1981,11 @@ window.FolderSource = (() => {
       $("portal").hidden=false;
       show(viewer?"team":"week");
     } catch(error) {
-      if(source && source===window.FolderSource) { pending=false; askFolder(error.message); }
-      else if(source?.real) ready(error.message);
+      // Falha de programação não vira mensagem solta em inglês.
+      const reason=error.name==="Error"?error.message:`O portal não conseguiu interpretar a planilha. Envie esta mensagem a quem cuida do portal: ${error.message}`;
+      if(error.name!=="Error") console.error(error);
+      if(source && source===window.FolderSource) { pending=false; askFolder(reason); }
+      else if(source?.real) ready(reason);
       else ready(source?.demo ? "Verifique se o navegador permite armazenamento local e tente novamente." : "Não foi possível acessar a escala. Confira a conta e a configuração do portal.",!source?.demo);
       if (source?.demo) console.error(error);
     } finally { pending=false; }
@@ -2600,7 +2615,7 @@ window.FolderSource = (() => {
     const mine=report;
     $("store").disabled=true;
     hoursMessage("Salvando "+source.place+"…");
-    try { await source.saveHours(mine.ref,mine.bytes); mine.stored=true; hoursMessage("PDF salvo. Os gestores verão este relatório ao abrir o portal."); }
+    try { await source.saveHours(mine.ref,mine.bytes); mine.stored=true; hoursMessage(source.local?"PDF salvo neste computador. Ele abre sozinho na próxima vez.":"PDF salvo. Os gestores verão este relatório ao abrir o portal."); }
     catch(error) { hoursMessage(error.message,true); }
     $("store").disabled=false;
     if(report===mine) renderHours();
@@ -2713,7 +2728,7 @@ window.FolderSource = (() => {
       '<p class="ok">✓ Todas as regras foram conferidas, pessoa por pessoa.</p>'}
       ${warnings.length?`<details class="warning"><summary>${plural(warnings.length,"aviso","avisos")} para conferir, sem impedir a publicação</summary>${list(warnings)}</details>`:""}
       <div id="preview-grid" class="panel"></div>
-      ${conflicts.length?"":'<div class="plan-action"><span>A publicação substitui a escala destas áreas a partir de '+date(request.start)+(source.demo?", só neste navegador":", para todos os gestores")+'.</span><button id="publish" class="primary">Publicar escala</button></div>'}`;
+      ${conflicts.length?"":'<div class="plan-action"><span>A publicação substitui a escala destas áreas a partir de '+date(request.start)+(source.demo?", só neste navegador":source.local?", só neste computador":", para todos os gestores")+'.</span><button id="publish" class="primary">Publicar escala</button></div>'}`;
     grid($("preview-grid"),people,span(request.start,request.end),result.schedule,"",true);
     reviewed=conflicts.length?null:request;
     if($("publish")) $("publish").onclick=publish;
@@ -2811,6 +2826,11 @@ window.FolderSource = (() => {
   $("planner").onsubmit=preview;
   $("planner").oninput=invalidate;
   begin();
+  // A planilha pode mudar no SharePoint com o portal aberto. Avisa sem desfazer o que está na tela.
+  if(source?.changed) setInterval(async()=>{
+    if(busy || pending || mode==="plan" || $("portal").hidden) return;
+    if(await source.changed().catch(()=>false)) notice("A planilha mudou no SharePoint. Clique em Ler de novo, no rodapé.");
+  },60000);
 })();
 
 </script>
