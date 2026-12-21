@@ -869,7 +869,7 @@ window.Engine = (() => {
   const WORK=["T","TD","TR"], REST=["F","FR","FC","FO"], KEEP=["FE","AT","TR","AF","FO","FT"];
   const MAX_RUN=5;
   function holidays(start,end) {
-    const fixed={"01-01":"Confraternização Universal","04-21":"Tiradentes","05-01":"Dia do Trabalho",
+    const fixed={"01-01":"Confraternização Universal","01-25":"Aniversário de São Paulo","04-21":"Tiradentes","05-01":"Dia do Trabalho",
       "07-09":"Revolução Constitucionalista (SP)","09-07":"Independência do Brasil","10-12":"Nossa Senhora Aparecida",
       "11-02":"Finados","11-15":"Proclamação da República","11-20":"Consciência Negra","12-25":"Natal"};
     const result={};
@@ -882,6 +882,7 @@ window.Engine = (() => {
       const n=h+l-7*floor((a+11*h+22*l)/451)+114;
       const easter=new Date(Date.UTC(year,floor(n/31)-1,n%31+1)).toISOString().slice(0,10);
       result[add(easter,-2)]="Paixão de Cristo";
+      result[add(easter,60)]="Corpus Christi";
     }
     return Object.fromEntries(Object.entries(result).filter(([d])=>start<=d&&d<=end).sort());
   }
