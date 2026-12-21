@@ -1,0 +1,73 @@
+{
+ "foraDoRodizio": {
+  "areas": [
+   "CABISTAS",
+   "CABISTA",
+   "QUALIDADE",
+   "NOVOS"
+  ],
+  "supervisores": []
+ },
+ "quantidades": {
+  "AB/BD": {
+   "domingo": 5,
+   "sabado": 8
+  },
+  "LP": {
+   "domingo": 9,
+   "sabado": 15
+  },
+  "PL": {
+   "domingo": 6,
+   "sabado": 11
+  },
+  "BF": {
+   "domingo": 3,
+   "sabado": 6
+  },
+  "JG/RP": {
+   "domingo": 6,
+   "sabado": 12
+  },
+  "MA": {
+   "domingo": 4,
+   "sabado": 8
+  },
+  "VN": {
+   "domingo": 3,
+   "sabado": 5
+  },
+  "BS": {
+   "domingo": 5,
+   "sabado": 11
+  },
+  "FO": {
+   "domingo": 6,
+   "sabado": 12
+  },
+  "MG": {
+   "domingo": 6,
+   "sabado": 12
+  },
+  "AG": {
+   "domingo": 4,
+   "sabado": 8
+  },
+  "JR": {
+   "domingo": 6,
+   "sabado": 12
+  },
+  "MD": {
+   "domingo": 2,
+   "sabado": 4
+  },
+  "PU": {
+   "domingo": 4,
+   "sabado": 7
+  },
+  "VJ": {
+   "domingo": 1,
+   "sabado": 3
+  }
+ }
+}
