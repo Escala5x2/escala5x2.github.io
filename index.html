@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1746d8">
 <title>Portal de Escalas · 5×2</title>
@@ -1434,7 +1434,7 @@ window.PortalSource = (() => {
 
 </script>
 <script>
-// Cadastro e escala reais. "store" diz onde estão os arquivos: no SharePoint ou numa pasta do computador.
+// Cadastro e escala reais. "store" entrega o cadastro e a escala já em JSON (ver JsonSource).
 window.RealSource = store => {
   let config;
   const WORK_STATUS=["duplado","afastado"];
@@ -1443,56 +1443,6 @@ window.RealSource = store => {
   const tidy=s=>String(s??"").replace(/\s+/g," ").trim();
   let period, people, full, stored, version, notes, me, focus;
 
-  // ---- Planilha: XLSX é um ZIP e o próprio navegador descompacta ----
-  const tags=(node,name)=>Array.from(node.getElementsByTagNameNS("*",name));
-  const textOf=node=>tags(node,"t").filter(t=>t.parentNode.localName!=="rPh").map(t=>t.textContent).join("");
-  function unzip(buffer) {
-    const v=new DataView(buffer), items={};
-    let at=buffer.byteLength-22;
-    while(at>=0 && v.getUint32(at,true)!==0x06054b50) at--;
-    if(at<0) throw Error("A planilha veio incompleta.");
-    let p=v.getUint32(at+16,true);
-    for(let i=v.getUint16(at+10,true);i>0;i--) {
-      const size=v.getUint16(p+28,true);
-      items[new TextDecoder().decode(new Uint8Array(buffer,p+46,size))]={method:v.getUint16(p+10,true),bytes:v.getUint32(p+20,true),at:v.getUint32(p+42,true)};
-      p+=46+size+v.getUint16(p+30,true)+v.getUint16(p+32,true);
-    }
-    return {has:name=>name in items, async xml(name) {
-      const e=items[name];
-      if(!e) throw Error("Parte ausente na planilha: "+name+".");
-      const start=e.at+30+v.getUint16(e.at+26,true)+v.getUint16(e.at+28,true);
-      const part=new Blob([new Uint8Array(buffer,start,e.bytes)]);
-      const stream=e.method===0?part.stream():part.stream().pipeThrough(new DecompressionStream("deflate-raw"));
-      return new DOMParser().parseFromString(await new Response(stream).text(),"application/xml");
-    }};
-  }
-  async function sheet(buffer) {
-    const bytes=new Uint8Array(buffer);
-    if(bytes[0]!==80 || bytes[1]!==75) throw Error(bytes[0]===208?"A planilha está protegida (rótulo de confidencialidade ou senha) e não abre no navegador.":"A resposta não é uma planilha. Pode ter vindo a tela de login.");
-    const zip=unzip(buffer), book=await zip.xml("xl/workbook.xml"), sheets=tags(book,"sheet");
-    const chosen=sheets.find(s=>plain(s.getAttribute("name"))===plain(config.aba));
-    if(!chosen && !config.qualquerAba) throw Error(`A aba ${config.aba} não existe. Abas encontradas: ${sheets.map(s=>s.getAttribute("name")).join(", ")}.`);
-    const links=tags(await zip.xml("xl/_rels/workbook.xml.rels"),"Relationship");
-    const shared=zip.has("xl/sharedStrings.xml")?tags(await zip.xml("xl/sharedStrings.xml"),"si").map(textOf):[];
-    const rowsOf=async tab=>{
-      const link=links.find(r=>r.getAttribute("Id")===tab.getAttribute("r:id")).getAttribute("Target");
-      return tags(await zip.xml(link[0]==="/"?link.slice(1):"xl/"+link),"row").map(row=>{
-      const values={};
-      for(const c of tags(row,"c")) {
-        const v=tags(c,"v")[0]?.textContent, type=c.getAttribute("t");
-        values[c.getAttribute("r").replace(/\d+/g,"")]=tidy(type==="s"?shared[Number(v)]:type==="inlineStr"?textOf(c):type==="e"?"":v);
-      }
-      return values;
-      });
-    };
-    if(chosen) return rowsOf(chosen);
-    // Sem a aba esperada, vale a primeira que tiver matrícula e nome no título.
-    for(const tab of sheets) {
-      const rows=await rowsOf(tab), titles=Object.values(rows.find(r=>Object.values(r).some(Boolean))||{}).map(plain);
-      if(["id","name"].every(f=>COLUMNS[f].some(n=>titles.includes(n)))) return rows;
-    }
-    throw Error(`Não achei a aba ${config.aba} nem outra com matrícula e nome. Abas encontradas: ${sheets.map(s=>s.getAttribute("name")).join(", ")}.`);
-  }
   const COLUMNS={id:["MATRICULA","MATR_SAP","MATR SAP","MATRICULA SAP"],name:["NOME","NOME_TECNICO","NOME DO TECNICO"],supervisor:["SUPERVISOR","NOME_SUPERVISOR"],coordinator:["COORDENADOR","NOME_COORDENADOR"],area:["AT","AREA"],
     status:["STATUS","SITUACAO"],birthday:["DATA NASC","DATA NASC.","DATA DE NASCIMENTO","NASCIMENTO"]};
   // Devolve mês e dia, ou null quando a célula não tem uma data de nascimento possível.
@@ -1511,7 +1461,7 @@ window.RealSource = store => {
       for(const name of names) where[field]??=Object.keys(head).find(letter=>plain(head[letter])===name);
     }
     const missing=["id","name","supervisor","coordinator","area"].filter(f=>!where[f]);
-    if(missing.length) throw Error(`Faltam colunas na aba ${config.aba}: ${missing.map(f=>COLUMNS[f].join(" ou ")).join(", ")}. Títulos encontrados: ${Object.values(head).filter(Boolean).join(", ")}.`);
+    if(missing.length) throw Error(`Faltam colunas no cadastro: ${missing.map(f=>COLUMNS[f].join(" ou ")).join(", ")}. Títulos encontrados: ${Object.values(head).filter(Boolean).join(", ")}.`);
     const list=rows.slice(rows.indexOf(head)+1).map(r=>Object.fromEntries(Object.keys(COLUMNS).map(f=>[f,where[f]?r[where[f]]||"":""]))).filter(r=>r.name);
     const managers=new Map(), techs=new Map(), count={noId:0,repeated:0,same:0,noArea:0,badDate:0}, unknown=new Map();
     const manager=(role,name,parent)=>{
@@ -1551,7 +1501,7 @@ window.RealSource = store => {
       if(!born && /[1-9]/.test(r.birthday)) count.badDate++;
       techs.set(id,{id,badge:r.id?id:"Sem matrícula",name:r.name,role:"tecnico",parent:r.parent,coordinator:r.boss,area,status,line:techs.size+1,birthday:born});
     }
-    if(!techs.size) throw Error("A aba "+config.aba+" não tem técnicos para mostrar.");
+    if(!techs.size) throw Error("O cadastro não tem técnicos para mostrar.");
     const say=(n,one,many)=>n?[n+" "+(n===1?one:many)]:[];
     notes=[...say(count.noId,"técnico está sem matrícula e não cruza com o banco de horas.","técnicos estão sem matrícula e não cruzam com o banco de horas."),
       ...say(count.repeated,"matrícula está repetida para pessoas diferentes.","matrículas estão repetidas para pessoas diferentes."),
@@ -1574,7 +1524,7 @@ window.RealSource = store => {
     period={start,end,today};
     config=await store.settings();
     const [book,published,name]=await Promise.all([
-      store.book().then(sheet),
+      store.roster(),
       snapshot(),
       store.user()
     ]);
@@ -1648,101 +1598,101 @@ window.RealSource = store => {
 
 </script>
 <script>
-// Dados reais lidos de uma pasta do computador, como a que o OneDrive sincroniza do SharePoint.
-// O navegador só enxerga a pasta que a pessoa escolher. Nada sai do computador por aqui.
-window.FolderSource = (() => {
-  const BOOK="PO_GERAL.xlsx", FOLDERS={escala:"ESCALA PORTAL",horas:"BANCO DE HORAS"};
-  const standard={aba:"DADOS_PESSOAIS",qualquerAba:true,foraDoRodizio:{areas:["CABISTAS","CABISTA","QUALIDADE","NOVOS"],supervisores:[]},quantidades:{}};
-  let root=null, single=null;
-  // O navegador guarda qual foi a pasta, não o conteúdo dela.
-  const database=(mode,work)=>new Promise((done,fail)=>{
-    const open=indexedDB.open("portal-5x2",1);
-    open.onupgradeneeded=()=>open.result.createObjectStore("pasta");
-    open.onerror=()=>fail(open.error);
-    open.onsuccess=()=>{
-      const request=work(open.result.transaction("pasta",mode).objectStore("pasta"));
-      request.onsuccess=()=>{ done(request.result); open.result.close(); };
-      request.onerror=()=>{ fail(request.error); open.result.close(); };
-    };
-  });
-  async function bytes(handle) {
-    try { return await (await handle.getFile()).arrayBuffer(); }
-    catch { throw Error(`Não consegui ler ${handle.name}. Feche o arquivo no Excel, confira se o OneDrive terminou de sincronizar e tente de novo.`); }
+// Dados reais lidos de dois arquivos JSON do próprio site (pasta dados/):
+//   hierarquia.json  cadastro: nome, matrícula, AT, supervisor, coordenador e situação (gerado por tools/gerar_hierarquia.py)
+//   escala.json      última escala publicada pelo gestor
+// Todo mundo só lê. Quem publica é o dono do repositório: o portal baixa o escala.json novo e ele sobe no GitHub.
+// Abrir o portal com #gestor no endereço libera o gerador de escala. Isso não é segurança: quem protege
+// a escala é a permissão de escrita no repositório. Fora dele, a escala gerada só existe no navegador de quem gerou.
+window.JsonSource = (() => {
+  const DIR="dados/", DRAFT="portal-5x2-rascunho";
+  const standard={foraDoRodizio:{areas:["CABISTAS","CABISTA","QUALIDADE","NOVOS"],supervisores:[]},quantidades:{}};
+  const editor=()=>location.hash==="#gestor";
+  let remote=null, pendingDraft=false;
+  async function get(name, optional=false) {
+    let reply;
+    try { reply=await fetch(DIR+name,{cache:"no-cache"}); }
+    catch { throw Error("Não consegui carregar "+name+". Abra o portal pelo endereço do site, não pelo arquivo."); }
+    if(reply.status===404 && optional) return null;
+    if(!reply.ok) throw Error("Não consegui carregar "+name+" (erro "+reply.status+").");
+    return reply.text();
   }
-  // Procura na pasta escolhida e em até três níveis abaixo dela.
-  async function find(name) {
-    let level=[root];
-    for(let depth=0;depth<4 && level.length;depth++) {
-      const next=[];
-      for(const folder of level) for await(const entry of folder.values()) {
-        if(entry.kind==="file" && entry.name.toLowerCase()===name.toLowerCase()) return entry;
-        if(entry.kind==="directory") next.push(entry);
-      }
-      level=next;
-    }
-    return null;
+  async function remoteEscala() {
+    if(remote===null) { const text=await get("escala.json",true); remote=text?JSON.parse(text):false; }
+    return remote||null;
   }
-  async function folder(kind, create=false) {
-    if(!root) return null;
-    try { return await root.getDirectoryHandle(FOLDERS[kind],{create}); }
-    catch(error) { if(error.name==="NotFoundError") return null; throw error; }
+  function draft() {
+    if(!editor()) return null;
+    try { return JSON.parse(localStorage.getItem(DRAFT)||"null"); } catch { return null; }
+  }
+  function download(name, text) {
+    const link=document.createElement("a");
+    link.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));
+    link.download=name;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(link.href),10000);
   }
   const store={
     async settings() {
-      const file=root && await find("configuracao-portal.json");
-      if(!file) return standard;
-      try { return {...standard,...JSON.parse(new TextDecoder().decode(await bytes(file)))}; }
-      catch(error) { throw error instanceof SyntaxError?Error("O arquivo configuracao-portal.json tem um erro de digitação."):error; }
+      remote=null;
+      const text=await get("configuracao-portal.json",true);
+      if(!text) return standard;
+      try { return {...standard,...JSON.parse(text)}; }
+      catch { throw Error("O arquivo configuracao-portal.json tem um erro de digitação."); }
     },
-    async book() {
-      if(single) return bytes({name:single.name,getFile:async()=>single});
-      const file=await find(BOOK);
-      if(!file) throw Error(`Não achei ${BOOK} na pasta "${root.name}". Escolha a pasta do portal sincronizada pelo OneDrive.`);
-      return bytes(file);
+    // O cadastro vira linhas com letras de coluna, como o leitor do portal espera.
+    async roster() {
+      let data;
+      try { data=JSON.parse(await get("hierarquia.json")); }
+      catch(error) { throw error instanceof SyntaxError?Error("O arquivo hierarquia.json tem um erro de digitação."):error; }
+      const titles=["MATRICULA","NOME","SUPERVISOR","COORDENADOR","AT","STATUS"], letters="ABCDEF";
+      const row=values=>Object.fromEntries(values.map((v,i)=>[letters[i],String(v??"")]));
+      return [row(titles),...(data.pessoas||[]).map(p=>row([p.matricula,p.nome,p.supervisor,p.coordenador,p.at,p.status]))];
     },
-    user:async()=>"Gestor",
+    user:async()=>editor()?"Gestor":"Consulta",
+    // A escala é um arquivo só. Para o resto do portal ela aparece como "escala-<versão>.json".
     async list(kind) {
-      const where=await folder(kind), files=[];
-      if(where) for await(const entry of where.values()) if(entry.kind==="file") {
-        files.push({Name:entry.name,TimeLastModified:kind==="horas"?new Date((await entry.getFile()).lastModified).toISOString():""});
-      }
-      return files;
+      if(kind!=="escala") return [];
+      const base=await remoteEscala(), mine=draft();
+      let version=base?Number(base.version)||0:0;
+      pendingDraft=false;
+      if(mine && mine.version>version) { version=mine.version; pendingDraft=true; }
+      else if(mine) localStorage.removeItem(DRAFT);
+      return version?[{Name:"escala-"+String(version).padStart(10,"0")+".json",TimeLastModified:""}]:[];
     },
-    read:async(kind,name)=>bytes(await (await folder(kind)).getFileHandle(name)),
+    async read(kind, name) {
+      const number=Number(name.match(/\d+/)[0]), mine=draft();
+      let db=mine && mine.version===number?mine.db:await remoteEscala();
+      if(!db) throw Error("A escala publicada não foi encontrada.");
+      const {version,...rest}=db;
+      return new TextEncoder().encode(JSON.stringify(rest));
+    },
     async prepare() {
-      if(!root) throw Error("Você abriu só a planilha. Para gravar, conecte a pasta.");
-      if(await root.requestPermission({mode:"readwrite"})!=="granted") throw Error("O navegador não recebeu permissão para gravar na pasta.");
+      if(!editor()) throw Error("Só o gestor publica. Abra o portal com #gestor no final do endereço.");
     },
-    async write(kind,name,body) {
-      const where=await folder(kind,true);
-      if((await store.list(kind)).some(f=>f.Name===name)) throw Error("O arquivo "+name+" já existe.");
-      const out=await (await where.getFileHandle(name,{create:true})).createWritable();
-      await out.write(body);
-      await out.close();
+    async write(kind, name, body) {
+      const number=Number(name.match(/\d+/)[0]), db=JSON.parse(body);
+      try { localStorage.setItem(DRAFT,JSON.stringify({version:number,db})); }
+      catch { throw Error("O navegador não deixou guardar a escala. Libere o armazenamento do site e tente de novo."); }
+      download("escala.json",JSON.stringify({version:number,...db}));
     }
   };
-  return {...RealSource(store), place:"na pasta",
-    canPick:"showDirectoryPicker" in window,
-    get name() { return single?.name || root?.name; },
-    connect:async()=>Boolean(root||single),
-    async remembered() { try { return await database("readonly",s=>s.get("atual")) || null; } catch { return null; } },
-    // Devolve false quando o navegador ainda precisa de um clique para liberar a pasta.
-    async reopen(handle, ask) {
-      const state=ask?await handle.requestPermission({mode:"read"}):await handle.queryPermission({mode:"read"});
-      if(state!=="granted") return false;
-      root=handle; single=null;
-      return true;
+  const real=RealSource(store);
+  return {...real, connect:async()=>true, local:false, place:"no navegador", saveHours:undefined, latestHours:undefined,
+    publishNote:", e baixa o arquivo escala.json para você subir no repositório",
+    afterPublish:day=>"Escala gerada a partir de "+day+". O arquivo escala.json foi baixado: suba no repositório para todos verem.",
+    get readOnly() { return !editor(); },
+    label() { return editor()?"Modo gestor":"Somente consulta"; },
+    about() {
+      if(!editor()) return "Somente consulta. A escala é publicada pelo gestor.";
+      return pendingDraft?"Modo gestor. Há uma escala gerada que ainda não está no repositório: suba o escala.json baixado.":"Modo gestor. A escala só vale para todos depois que o escala.json for para o repositório.";
     },
-    async pick() {
-      const handle=await window.showDirectoryPicker({id:"portal5x2",mode:"read"});
-      root=handle; single=null;
-      await database("readwrite",s=>s.put(handle,"atual")).catch(()=>{});
-    },
-    useFile(file) { single=file; root=null; },
-    async forget() { root=single=null; await database("readwrite",s=>s.delete("atual")).catch(()=>{}); }
+    // Há dados reais publicados? Sem isso o portal abre a demonstração.
+    async available() { try { return (await fetch(DIR+"hierarquia.json",{method:"HEAD",cache:"no-cache"})).ok; } catch { return false; } }
   };
 })();
-
 </script>
 <script>
 (() => {
@@ -1887,7 +1837,7 @@ window.FolderSource = (() => {
   }
   function renderIdentity() {
     if (source.demo) {
-      $("identity").innerHTML = `<span class="demo">Demonstração</span>${window.FolderSource?'<button id="use-real" class="outline">Usar dados reais</button>':""}
+      $("identity").innerHTML = `<span class="demo">Demonstração</span>
         <label class="profile-wrap"><span class="avatar">${esc(initials(me.name))}</span><span class="account-name">${esc(me.name)}<small>${roles[me.role]}</small></span>${icon("down")}
         <select id="profile" aria-label="Perfil fictício">${source.profiles.map(p=>option(p.id,roles[p.role]+" · "+p.name)).join("")}</select></label>`;
       $("profile").value=me.id;
@@ -1895,58 +1845,26 @@ window.FolderSource = (() => {
         source.switchProfile(event.target.value);
         start();
       };
-      $("footer").innerHTML='<span>Demonstração com dados fictícios. As publicações ficam só neste navegador.</span><span><button id="use-real-small" class="text-button">Usar dados reais</button><button id="reset" class="text-button">Restaurar demonstração</button></span>';
+      $("footer").innerHTML='<span>Demonstração com dados fictícios. As publicações ficam só neste navegador.</span><span><button id="reset" class="text-button">Restaurar demonstração</button></span>';
       $("reset").onclick=()=>{ source.reset(); start(); };
-      for(const id of ["use-real","use-real-small"]) if($(id)) $(id).onclick=()=>askFolder();
     } else {
-      $("identity").innerHTML = `<span>${esc(me.name)} · ${roles[me.role]}</span>${source.logout?'<button id="logout">Sair</button>':""}`;
+      $("identity").innerHTML = `<span>${esc(source.label?source.label():me.name+" · "+roles[me.role])}</span>${source.logout?'<button id="logout">Sair</button>':""}`;
       if(source.logout) $("logout").onclick=()=>source.logout();
       $("footer").textContent = "Os indicadores usam os dias previstos na escala publicada.";
       if(source.local) {
         $("footer").innerHTML=`<span>${esc(source.about)}</span><button id="refresh" class="text-button">Ler de novo</button>`;
         $("refresh").onclick=()=>start();
       }
-      if(source===window.FolderSource) {
-        $("footer").innerHTML=`<span>Dados reais lidos de "${esc(source.name)}", neste computador. Nada é enviado pela internet.</span><span><button id="refresh" class="text-button">Ler de novo</button><button id="leave" class="text-button">Desconectar</button></span>`;
+      if(source===window.JsonSource) {
+        $("footer").innerHTML=`<span>${esc(source.about())}</span><button id="refresh" class="text-button">Ler de novo</button>`;
         $("refresh").onclick=()=>start();
-        $("leave").onclick=async()=>{ await source.forget(); source=window.PortalSource; start(); };
       }
     }
   }
-  // Escolha da pasta com os dados reais. O navegador exige um clique da pessoa.
-  async function askFolder(problem="") {
-    if(pending || busy) return;
-    const folder=window.FolderSource, known=await folder.remembered();
-    $("portal").hidden=true;
-    $("tabs").hidden=true;
-    $("identity").innerHTML="";
-    $("footer").textContent="";
-    $("gate").hidden=false;
-    $("gate").innerHTML=`<h1>Usar os dados reais</h1>
-      ${problem?`<p class="gate-problem" role="alert">${esc(problem)}</p>`:""}
-      <p>Escolha neste computador a pasta do portal que o OneDrive sincroniza do SharePoint. O portal procura a PO_GERAL.xlsx dentro dela. Os dados ficam no computador: nada é enviado pela internet.</p>
-      ${folder.canPick?"":"<p>Este navegador não abre pastas. Use o Chrome ou o Edge, ou abra só a planilha.</p>"}
-      <div class="gate-actions">${known?`<button id="again" class="primary">Continuar com "${esc(known.name)}"</button>`:""}
-      ${folder.canPick?`<button id="pick-folder" class="${known?"outline":"primary"}">${known?"Escolher outra pasta":"Escolher a pasta"}</button>`:""}
-      <button id="pick-book" class="outline">Abrir só a planilha</button><button id="back-demo" class="text-button">Ver demonstração</button></div>
-      <input type="file" id="book" accept=".xlsx" hidden>`;
-    const use=async work=>{
-      try { if(await work()===false) return; }
-      catch(error) { if(error.name!=="AbortError") askFolder("O navegador não abriu a pasta. Se a empresa bloqueia esse recurso, use Abrir só a planilha."); return; }
-      source=folder;
-      start();
-    };
-    if(known) $("again").onclick=()=>use(()=>folder.reopen(known,true));
-    if(folder.canPick) $("pick-folder").onclick=()=>use(()=>folder.pick());
-    $("pick-book").onclick=()=>$("book").click();
-    $("book").onchange=event=>{ const file=event.target.files[0]; if(file) use(async()=>folder.useFile(file)); };
-    $("back-demo").onclick=()=>{ source=window.PortalSource; start(); };
-  }
+  // Com dados reais publicados o portal abre neles. Sem eles (ou abrindo o arquivo direto), abre a demonstração.
   async function begin() {
-    const folder=window.FolderSource, known=folder && await folder.remembered();
-    if(!known) return start();
-    if(await folder.reopen(known,false).catch(()=>false)) { source=folder; return start(); }
-    askFolder();
+    if(window.JsonSource && await window.JsonSource.available()) source=window.JsonSource;
+    start();
   }
   async function start(login=false) {
     if (pending || busy) return;
@@ -1976,6 +1894,7 @@ window.FolderSource = (() => {
       $("subject").innerHTML=(viewer?staff.filter(p=>p.role==="tecnico").sort((a,b)=>a.name.localeCompare(b.name,"pt-BR")):data.people).map(p=>option(p.id,p.id===me.id?p.name+" (eu)":p.name)).join("");
       document.querySelector('#tabs [data-view="week"]').lastChild.textContent=viewer?"Semana do técnico":"Minha semana";
       $("tabs").hidden=me.role==="tecnico";
+      document.querySelector('#tabs [data-view="plan"]').hidden=Boolean(source.readOnly);
       setupFilters();
       $("gate").hidden=true;
       $("portal").hidden=false;
@@ -1984,8 +1903,7 @@ window.FolderSource = (() => {
       // Falha de programação não vira mensagem solta em inglês.
       const reason=error.name==="Error"?error.message:`O portal não conseguiu interpretar a planilha. Envie esta mensagem a quem cuida do portal: ${error.message}`;
       if(error.name!=="Error") console.error(error);
-      if(source && source===window.FolderSource) { pending=false; askFolder(reason); }
-      else if(source?.real) ready(reason);
+      if(source?.real) ready(reason);
       else ready(source?.demo ? "Verifique se o navegador permite armazenamento local e tente novamente." : "Não foi possível acessar a escala. Confira a conta e a configuração do portal.",!source?.demo);
       if (source?.demo) console.error(error);
     } finally { pending=false; }
@@ -2728,7 +2646,7 @@ window.FolderSource = (() => {
       '<p class="ok">✓ Todas as regras foram conferidas, pessoa por pessoa.</p>'}
       ${warnings.length?`<details class="warning"><summary>${plural(warnings.length,"aviso","avisos")} para conferir, sem impedir a publicação</summary>${list(warnings)}</details>`:""}
       <div id="preview-grid" class="panel"></div>
-      ${conflicts.length?"":'<div class="plan-action"><span>A publicação substitui a escala destas áreas a partir de '+date(request.start)+(source.demo?", só neste navegador":source.local?", só neste computador":", para todos os gestores")+'.</span><button id="publish" class="primary">Publicar escala</button></div>'}`;
+      ${conflicts.length?"":'<div class="plan-action"><span>A publicação substitui a escala destas áreas a partir de '+date(request.start)+(source.publishNote?source.publishNote:source.demo?", só neste navegador":source.local?", só neste computador":", para todos os gestores")+'.</span><button id="publish" class="primary">Publicar escala</button></div>'}`;
     grid($("preview-grid"),people,span(request.start,request.end),result.schedule,"",true);
     reviewed=conflicts.length?null:request;
     if($("publish")) $("publish").onclick=publish;
@@ -2780,7 +2698,7 @@ window.FolderSource = (() => {
       document.body.dataset.section="roster";
       show("team");
       $("calendar").reach?.(request.start);
-      notice("Escala publicada"+(source.demo?" neste navegador":"")+" a partir de "+date(request.start)+".");
+      notice(source.afterPublish?source.afterPublish(date(request.start)):"Escala publicada"+(source.demo?" neste navegador":"")+" a partir de "+date(request.start)+".");
       $("title").focus();
       window.scrollTo(0,0);
     } catch(error) {
@@ -2826,11 +2744,6 @@ window.FolderSource = (() => {
   $("planner").onsubmit=preview;
   $("planner").oninput=invalidate;
   begin();
-  // A planilha pode mudar no SharePoint com o portal aberto. Avisa sem desfazer o que está na tela.
-  if(source?.changed) setInterval(async()=>{
-    if(busy || pending || mode==="plan" || $("portal").hidden) return;
-    if(await source.changed().catch(()=>false)) notice("A planilha mudou no SharePoint. Clique em Ler de novo, no rodapé.");
-  },60000);
 })();
 
 </script>

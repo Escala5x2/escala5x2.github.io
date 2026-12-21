@@ -1,0 +1,6 @@
+# Planilhas de cadastro nunca vão para o repositório
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+__pycache__/
