@@ -414,6 +414,9 @@ h3 .ico{width:16px;height:16px;color:var(--work)}
 .col:focus-visible{outline-offset:-2px}
 .tip{position:absolute;bottom:calc(100% - 8px);background:var(--ink);color:#fff;border-radius:8px;padding:7px 11px;font-size:12px;pointer-events:none;width:max-content;max-width:100%;z-index:3}
 .tip b{display:block;font-size:14px}
+#day-areas{display:flex;flex-direction:column}
+#day-areas ul{overflow-y:auto;scrollbar-width:thin;padding-right:10px!important;margin-right:-10px;min-height:0;align-content:start}
+@media(min-width:1251px){#day-areas{height:0;min-height:100%}#chart{min-height:336px}}
 #day-areas .lead{color:var(--muted);margin:8px 0 14px}
 #day-areas .lead b{font-size:40px;line-height:1;color:var(--ink);font-weight:800;letter-spacing:-.05em}
 #day-areas ul{list-style:none;padding:0;display:grid;gap:13px}
@@ -425,7 +428,78 @@ h3 .ico{width:16px;height:16px;color:var(--work)}
 .meter.weekend{--c:var(--sunset)}.meter.holiday{--c:var(--red)}
 .meter i{position:absolute;inset:0 auto 0 0;background:var(--c);border-radius:5px}
 .meter u{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--ink);translate:-50%;border-radius:2px}
-#alerts,.conflict{background:#fff0e6;color:#7d2f0e;border-radius:12px;padding:14px 18px;margin-top:6px;max-height:210px;overflow:auto}
+/* Central de avisos */
+.mast{z-index:30}
+#bell-box{position:relative;margin-left:-6px}
+#bell{position:relative;width:44px;height:44px;padding:0;border-radius:50%;color:var(--muted)}
+#bell:hover,#bell[aria-expanded=true]{background:var(--pale);color:var(--work)}
+#bell .ico{width:22px;height:22px}
+#bell-count,#inbox-count{background:var(--red);color:#fff;font-size:11px;line-height:18px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;font-weight:700;text-align:center}
+#bell-count{position:absolute;top:1px;right:-1px;box-shadow:0 0 0 2px var(--paper)}
+#bell-panel{position:absolute;right:0;top:calc(100% + 10px);width:min(430px,92vw);max-height:min(620px,76vh);overflow:auto;background:var(--paper);border:1px solid var(--rule);border-radius:16px;box-shadow:0 18px 44px #0d1b3e2e;padding:6px 0 8px}
+#bell-panel section{padding:12px 18px}
+#bell-panel section+section{border-top:1px solid var(--rule)}
+#bell-panel h2{font-size:16px;display:flex;justify-content:space-between;gap:12px}
+#bell-panel h2 small{font-size:13px}
+#bell-panel p{font-size:13px;color:var(--muted);margin-top:4px}
+#bell-panel ul{list-style:none;padding:0;margin-top:8px}
+#bell-panel li{font-size:13.5px;padding:6px 0}
+#bell-panel li button{width:calc(100% + 16px);margin:-6px -8px;padding:7px 8px;min-height:0;justify-content:space-between;text-align:left;font-weight:560;font-size:13px}
+#bell-panel li button:hover{background:var(--pale)}
+#bell-panel li button small{flex:none}
+/* Simulador */
+#sim{background:var(--paper);border-radius:16px;padding:20px 22px;margin:0 0 32px}
+#cover#cover{margin-bottom:6px}
+#sim h2{display:flex;align-items:center;gap:8px;font-size:18px}
+#sim h2 .ico{color:var(--work)}
+#sim header p{color:var(--muted);font-size:14px;margin-top:4px}
+.sim-pick{display:grid;grid-template-columns:repeat(2,minmax(0,360px));gap:12px;margin:16px 0}
+.sim-hint{color:var(--muted);font-size:14px}
+.sim-line{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 12px;margin:0 -4px;scrollbar-width:thin}
+.sim-week{flex:none}
+.sim-week>small{margin:0 0 5px 2px;font-weight:600}
+.sim-week>div{display:grid;grid-template-columns:repeat(7,46px);gap:3px}
+.sim-week button{flex-direction:column;gap:0;min-height:74px;padding:6px 0;border-radius:10px;font-size:14px;font-weight:780;position:relative}
+.sim-week button small{font-size:11px;color:inherit;font-weight:560;line-height:1.3}
+.sim-week button.T{font-weight:650}
+.sim-week button.we small:first-child{color:var(--orange);font-weight:750}
+.sim-week button.ho small:first-child{color:var(--red);font-weight:750}
+.sim-week button:enabled:hover{box-shadow:inset 0 0 0 2px var(--work)}
+.sim-week button.changed{box-shadow:inset 0 0 0 3px var(--ink)}
+.sim-week button.changed s{font-weight:500;opacity:.7;margin-right:3px}
+.sim-week button.fits:after{content:"";position:absolute;bottom:4px;width:7px;height:7px;border-radius:50%;background:var(--rest)}
+.sim-out{display:grid;grid-template-columns:minmax(0,3fr) minmax(280px,2fr);gap:14px 28px;margin-top:8px}
+.verdict{border-radius:12px;padding:13px 16px;font-weight:650;background:#d3f6e2;color:#00532f}
+.verdict.no{background:#fff0e6;color:#7d2f0e}
+.verdict ul{padding-left:18px;margin-top:6px;font-weight:520;font-size:14px;display:grid;gap:3px}
+.fit-days{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;font-size:13px;color:var(--muted)}
+.fit-days button{font-size:13px;min-height:34px;border:1px solid #9fd8ba;background:#effbf4;color:#00532f}
+.sim-table{overflow-x:auto;margin-top:12px}
+.sim-table table{width:100%;border-collapse:collapse;font-size:13.5px}
+.sim-table table th{background:none;border:0;position:static;height:auto;text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:6px 12px 6px 0;white-space:nowrap}
+.sim-table table td{text-align:left;height:auto;padding:8px 12px 8px 0;border:0;border-top:1px solid var(--rule);white-space:nowrap}
+.sim-table .bad{color:#8f3611;font-weight:700}.sim-table .good{color:var(--rest);font-weight:650}
+.sim-send{display:grid;gap:10px;align-content:start}
+.sim-send textarea{font:inherit;font-size:14px;color:var(--ink);width:100%;min-height:76px;padding:9px 11px;border:1px solid #b5c2da;border-radius:8px;resize:vertical}
+.sim-send div{display:flex;flex-wrap:wrap;gap:8px}
+.sim-send p{font-size:13px;color:var(--muted)}
+/* Caixa de solicitações */
+#inbox{display:grid;gap:8px}
+#inbox>*{background:var(--paper);border-radius:16px;padding:18px 22px}
+#inbox-top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+#inbox-top form{display:flex;gap:8px;align-items:end;flex:0 1 520px}
+#inbox-top form label{flex:1}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px}
+.ask h2{font-size:18px}.ask .who{font-size:13.5px;color:var(--muted);margin-top:3px}
+.ask blockquote{margin:0;grid-column:1/-1;border-left:3px solid var(--rule);padding:2px 0 2px 12px;font-size:14px}
+.ask .verdict,.ask .sim-table{grid-column:1/-1;margin:0}
+.ask .verdict{padding:10px 14px;font-size:14px}
+.ask .acts{display:flex;flex-wrap:wrap;gap:8px;align-self:start}
+.ask .acts .primary{padding:8px 18px;font-size:14px}
+.ask.done{opacity:.72}
+.tag{display:inline-block;font-size:12px;font-weight:650;border-radius:99px;padding:3px 11px;background:var(--pale);color:var(--work);vertical-align:3px;margin-left:8px;letter-spacing:0}
+.tag.aprovada{background:#d3f6e2;color:#00532f}.tag.recusada{background:#fff0e6;color:#7d2f0e}
+.conflict{background:#fff0e6;color:#7d2f0e;border-radius:12px;padding:14px 18px;margin-top:6px;max-height:210px;overflow:auto}
 
 /* Resumo do banco de horas na gestão */
 #bank{background:var(--paper);border-radius:16px;padding:16px 18px 18px;margin-top:6px}
@@ -705,6 +779,9 @@ footer.frame{display:flex;align-items:center;justify-content:space-between;flex-
   th.name,.meta{padding-inline:7px}
   .panel:has(.scroller){padding:6px 8px 12px}
   .areas{grid-template-columns:minmax(0,1fr)}
+  #sim{padding:16px 14px}.sim-pick,.sim-out,.ask{grid-template-columns:minmax(0,1fr)}
+  #inbox>*{padding:16px 14px}#inbox-top form{flex:1 1 100%}
+  #bell-panel{position:fixed;inset:76px 8px auto;width:auto}
   .area{grid-template-columns:minmax(0,1fr) 76px;gap:10px 12px;padding:14px 12px}
   .slider{grid-template-columns:56px 1fr 24px}
   .plan-action,.review-top{flex-wrap:wrap}.plan-action button{width:100%}
@@ -769,8 +846,13 @@ footer.frame{display:flex;align-items:center;justify-content:space-between;flex-
       <button data-view="week"><span data-icon="week"></span>Minha semana</button>
       <button data-view="team"><span data-icon="team"></span>Gestão</button>
       <button data-view="plan"><span data-icon="generate"></span>Gerar escala</button>
+      <button data-view="inbox"><span data-icon="inbox"></span>Solicitações<b id="inbox-count" hidden></b></button>
     </nav>
     <div id="identity"></div>
+    <div id="bell-box" hidden>
+      <button id="bell" aria-expanded="false" aria-controls="bell-panel"><span data-icon="bell"></span><b id="bell-count" hidden></b></button>
+      <div id="bell-panel" role="region" aria-label="Central de avisos" hidden></div>
+    </div>
   </div>
 </header>
 <main class="frame" id="main" tabindex="-1">
@@ -839,12 +921,18 @@ footer.frame{display:flex;align-items:center;justify-content:space-between;flex-
         <header><h2><span data-icon="clock"></span>Banco de horas</h2><p id="bank-note" role="status"></p><button type="button" id="bank-open" class="outline"></button></header>
         <div id="bank-cards" role="group" aria-label="Filtrar a escala pelo banco de horas"></div>
       </section>
-      <div id="alerts" hidden></div>
-      <details id="roster-notes" class="warning" hidden></details>
       <div id="cover">
         <div id="chart"></div>
         <div id="day-areas" aria-live="polite"></div>
       </div>
+      <section id="sim" aria-labelledby="sim-title">
+        <header><h2 id="sim-title"><span data-icon="cycle"></span>Simulador de mudança</h2><p>Teste uma troca de folga. Se ela couber na equipe, envie para o administrador avaliar.</p></header>
+        <div class="sim-pick">
+          <label>Quem está pedindo<select id="sim-who"></select></label>
+          <label>Técnico<select id="sim-tech"></select></label>
+        </div>
+        <div id="sim-body"></div>
+      </section>
       <div class="section-title"><h2>Escala publicada</h2><p id="summary"></p></div>
       <p id="unplanned" class="warning" hidden>Ainda não há escala publicada no portal. Use <b>Gerar escala</b> para criar a primeira.</p>
       <div id="calendar" class="panel"></div>
@@ -855,6 +943,7 @@ footer.frame{display:flex;align-items:center;justify-content:space-between;flex-
       <form id="planner" class="panel"></form>
       <div id="review" hidden></div>
     </section>
+    <section id="inbox" hidden aria-label="Solicitações de alteração"></section>
   </div>
   <noscript>Ative o JavaScript para consultar a escala.</noscript>
 </main>
@@ -1066,28 +1155,38 @@ window.Engine = (() => {
     for(const a of audit(people,joined,start,end)) conflicts.push(a.date+" · "+a.name+" · "+a.rule+".");
     return {schedule,conflicts,warnings};
   }
-  // Confere a grade pronta. Serve para a prévia e para a coluna de alertas.
+  // Todas as quebras de regra de uma pessoa, dia a dia. Serve para a grade, para os avisos e para o simulador.
+  const LONG_REST="semana inteira de folga, parece férias";
+  function check(codes,start,end) {
+    const found=[];
+    let work=0,free=0,rest=0,off=null;
+    for(let d=add(start,-7);d<=end;d=add(d,1)) {
+      const code=codes[d];
+      if(dow(d)===0) rest=0;
+      work=WORK.includes(code)?work+1:0;
+      free=code==="F"?free+1:0;
+      if(!free) off=null;
+      if(!WORK.includes(code)) rest++;
+      if(d<start) continue;
+      if(work>MAX_RUN) found.push({date:d,rule:"mais de 5 dias seguidos"});
+      if(free>2 && !off) found.push(off={date:d,rule:"3 folgas seguidas"});
+      if(free>6 && off) off.rule=LONG_REST;
+      if(dow(d)!==6) continue;
+      if(WORK.includes(code) && WORK.includes(codes[add(d,-7)])) found.push({date:d,rule:"2 domingos seguidos"});
+      if(rest<2) found.push({date:d,rule:"menos de 2 folgas na semana"});
+    }
+    return found;
+  }
+  // Confere a grade pronta: a primeira vez que cada pessoa quebra cada regra.
   function audit(people,schedule,start,end) {
     const found=[];
     for(const p of people) {
       if(!isActive(p)) continue;
-      const codes=schedule[p.id]||{};
-      const flag=(date,rule)=>{
-        if(!found.some(a=>a.id===p.id && a.rule===rule)) found.push({id:p.id,name:p.name||p.id,date,rule});
-      };
-      let work=0,free=0,rest=0;
-      for(let d=add(start,-7);d<=end;d=add(d,1)) {
-        const code=codes[d];
-        if(dow(d)===0) rest=0;
-        work=WORK.includes(code)?work+1:0;
-        free=code==="F"?free+1:0;
-        if(!WORK.includes(code)) rest++;
-        if(d<start) continue;
-        if(work>MAX_RUN) flag(d,"mais de 5 dias seguidos");
-        if(free>2) flag(d,"3 folgas seguidas");
-        if(dow(d)!==6) continue;
-        if(WORK.includes(code) && WORK.includes(codes[add(d,-7)])) flag(d,"2 domingos seguidos");
-        if(rest<2) flag(d,"menos de 2 folgas na semana");
+      const seen=new Set();
+      for(const {date,rule} of check(schedule[p.id]||{},start,end)) {
+        if(seen.has(rule)) continue;
+        seen.add(rule);
+        found.push({id:p.id,name:p.name||p.id,date,rule});
       }
     }
     return found;
@@ -1102,7 +1201,7 @@ window.Engine = (() => {
     return {lastWorked:entries.filter(d=>d<=today).at(-1)||null,weekends:weekends.size,
       remaining:MAX_RUN-streak,birthdaySoon};
   }
-  return {generate,audit,metrics,holidays,queue,limits};
+  return {generate,audit,check,metrics,holidays,queue,limits,LONG_REST};
 })();
 
 </script>
@@ -1464,7 +1563,7 @@ window.RealSource = store => {
     const missing=["id","name","supervisor","coordinator","area"].filter(f=>!where[f]);
     if(missing.length) throw Error(`Faltam colunas no cadastro: ${missing.map(f=>COLUMNS[f].join(" ou ")).join(", ")}. Títulos encontrados: ${Object.values(head).filter(Boolean).join(", ")}.`);
     const list=rows.slice(rows.indexOf(head)+1).map(r=>Object.fromEntries(Object.keys(COLUMNS).map(f=>[f,where[f]?r[where[f]]||"":""]))).filter(r=>r.name);
-    const managers=new Map(), techs=new Map(), count={noId:0,repeated:0,same:0,noArea:0,badDate:0}, unknown=new Map();
+    const managers=new Map(), techs=new Map(), count={noId:0,repeated:0,same:0,noArea:0,guessed:0,badDate:0}, unknown=new Map();
     const manager=(role,name,parent)=>{
       const id=(role==="coordenador"?"C:":"S:")+plain(name);
       if(!managers.has(id)) managers.set(id,{id,name,role,parent,area:"—",status:"ativo",line:0});
@@ -1476,6 +1575,19 @@ window.RealSource = store => {
       if(r.supervisor) r.parent=manager("supervisor",r.supervisor,r.boss);
     }
     const apart=config.foraDoRodizio||{}, words=(text,wanted)=>plain(wanted).split(" ").every(w=>text.split(" ").includes(w));
+    // AT "0" é a procura do Excel que não achou nada. Vale a AT em que está o resto da equipe do supervisor.
+    const teamArea=new Map();
+    for(const r of list) {
+      if(/^0*$/.test(r.area)) { r.area=""; r.lost=true; }
+      else if(r.parent && !(apart.areas||[]).some(a=>plain(a)===plain(r.area))) {
+        const seen=teamArea.get(r.parent)||new Map();
+        teamArea.set(r.parent,seen.set(r.area,(seen.get(r.area)||0)+1));
+      }
+    }
+    for(const r of list) if(r.lost && teamArea.has(r.parent)) {
+      r.area=[...teamArea.get(r.parent)].sort((a,b)=>b[1]-a[1])[0][0];
+      count.guessed++;
+    }
     for(const r of list) {
       const name=plain(r.name);
       // Só técnicos entram na grade. Quem chefia aparece apenas nos filtros.
@@ -1507,7 +1619,8 @@ window.RealSource = store => {
     notes=[...say(count.noId,"técnico está sem matrícula e não cruza com o banco de horas.","técnicos estão sem matrícula e não cruzam com o banco de horas."),
       ...say(count.repeated,"matrícula está repetida para pessoas diferentes.","matrículas estão repetidas para pessoas diferentes."),
       ...say(count.same,"linha repetida foi ignorada.","linhas repetidas foram ignoradas."),
-      ...say(count.noArea,"ativo está sem AT e ficou fora da geração.","ativos estão sem AT e ficaram fora da geração."),
+      ...say(count.guessed,"técnico está sem AT no cadastro (veio 0) e entrou na AT da equipe do supervisor.","técnicos estão sem AT no cadastro (veio 0) e entraram na AT da equipe do supervisor."),
+      ...say(count.noArea,"ativo está sem AT, nem pela equipe do supervisor, e ficou fora das contas.","ativos estão sem AT, nem pela equipe do supervisor, e ficaram fora das contas."),
       ...say(count.badDate,"técnico está com a data de nascimento inválida e não terá aviso de aniversário.","técnicos estão com a data de nascimento inválida e não terão aviso de aniversário."),
       ...Array.from(unknown,([s,n])=>`STATUS "${s}" não foi reconhecido (${n}). Essas pessoas não contam como ativas.`)];
     return [...managers.values(),...techs.values()];
@@ -1549,7 +1662,20 @@ window.RealSource = store => {
     const defaults={};
     for(const p of people) if(quantities[plain(p.area)]) defaults[p.area]=quantities[plain(p.area)];
     return {me:me.id,people:all,schedule,metrics,version:String(version),alerts:Engine.audit(planned,full,start,end),targets:stored.targets,
-      holidays:Engine.holidays(start,add(today,370)),params:stored.params||{},defaults,notes,focus,empty:!version};
+      holidays:Engine.holidays(start,add(today,370)),params:stored.params||{},defaults,notes,focus,empty:!version,
+      past:Object.fromEntries(people.map(p=>[p.id,Object.fromEntries(Object.entries(full[p.id]).filter(([d])=>add(start,-14)<=d && d<start))])),
+      services:Object.fromEntries(Object.entries(config.servicos||{}).map(([area,q])=>[plain(area),q])),
+      maxServices:Number(config.maximoServicosPorTecnico)||0,slack:Number(config.folgaDeCarga)||10,adminMail:tidy(config.emailGestor)};
+  }
+  // Aplica na última escala as alterações aprovadas na caixa de solicitações.
+  async function amend(changes) {
+    await store.prepare?.();
+    const latest=await snapshot();
+    if(latest.version!==version) throw Error("Outra pessoa publicou antes. Recarregue a página e confira as solicitações de novo.");
+    const db=structuredClone(latest.db);
+    for(const {id,set} of changes) db.schedule[id]={...db.schedule[id],...set};
+    db.published={by:me.name,at:new Date().toISOString()};
+    await store.write("escala","escala-"+String(version+1).padStart(10,"0")+".json",JSON.stringify(db));
   }
   function calculate({ids,start,end,params,version:seen}) {
     if(seen!==String(version)) throw Error("A escala mudou. Recarregue a página.");
@@ -1594,7 +1720,7 @@ window.RealSource = store => {
     await store.write("horas",name,bytes);
     return name;
   }
-  return {demo:false, real:true, state, publish, latestHours, saveHours, preview:async request=>calculate(request).result};
+  return {demo:false, real:true, state, publish, amend, latestHours, saveHours, preview:async request=>calculate(request).result};
 };
 
 </script>
@@ -1608,7 +1734,7 @@ window.RealSource = store => {
 window.JsonSource = (() => {
   const DIR="dados/", DRAFT="portal-5x2-rascunho";
   const standard={foraDoRodizio:{areas:["CABISTAS","CABISTA","QUALIDADE","NOVOS"],supervisores:[]},quantidades:{}};
-  const editor=()=>location.hash==="#gestor";
+  const editor=()=>/^#gestor(&|$)/.test(location.hash);
   let remote=null, pendingDraft=false;
   async function get(name, optional=false) {
     let reply;
@@ -1753,7 +1879,9 @@ window.JsonSource = (() => {
     arrow:"M3 12h18m-7-7 7 7-7 7",
     sun:"M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5",
     moon:"M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z",
-    check:"m4 12 5 5L20 6"
+    check:"m4 12 5 5L20 6",
+    bell:"M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7Zm4 10.5a2.2 2.2 0 0 0 4 0",
+    inbox:"M3 13 6 5h12l3 8v6H3v-6Zm0 0h5l1.500 3h5l1.500-3h5"
   };
   const icon=name=>`<svg aria-hidden="true" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${strokes[name]}"/></svg>`;
   for(const el of all("[data-icon]")) el.innerHTML=icon(el.dataset.icon);
@@ -1896,10 +2024,16 @@ window.JsonSource = (() => {
       document.querySelector('#tabs [data-view="week"]').lastChild.textContent=viewer?"Semana do técnico":"Minha semana";
       $("tabs").hidden=me.role==="tecnico";
       document.querySelector('#tabs [data-view="plan"]').hidden=Boolean(source.readOnly);
+      document.querySelector('#tabs [data-view="inbox"]').hidden=!managesInbox();
       setupFilters();
+      setupSim();
+      const arrived=managesInbox() && takeRequest();
+      renderBell();
+      $("bell-box").hidden=me.role==="tecnico";
       $("gate").hidden=true;
       $("portal").hidden=false;
-      show(viewer?"team":"week");
+      show(arrived?"inbox":viewer?"team":"week");
+      if(arrived) notice(arrived);
     } catch(error) {
       // Falha de programação não vira mensagem solta em inglês.
       const reason=error.name==="Error"?error.message:`O portal não conseguiu interpretar a planilha. Envie esta mensagem a quem cuida do portal: ${error.message}`;
@@ -1915,12 +2049,13 @@ window.JsonSource = (() => {
     document.body.dataset.view=mode;
     notice();
     for (const button of all("#tabs button")) button.setAttribute("aria-pressed",String(next===button.dataset.view));
-    for (const id of ["week","team","plan"]) $(id).hidden=next!==id;
+    for (const id of ["week","team","plan","inbox"]) $(id).hidden=next!==id;
     $("range-controls").hidden=next!=="week";
     $("subject-box").hidden=next!=="week" || data.people.length===1;
     $("subject").value=person.id;
-    $("title").textContent=next==="plan"?"Gerar escala":next==="team"?"Gestão da equipe":person.id===me.id?"Minha semana":"Semana de "+person.name;
+    $("title").textContent=next==="plan"?"Gerar escala":next==="inbox"?"Solicitações de alteração":next==="team"?"Gestão da equipe":person.id===me.id?"Minha semana":"Semana de "+person.name;
     if (next==="plan") renderPlanner();
+    else if (next==="inbox") renderInbox();
     else if (next==="team") section(document.body.dataset.section||"roster");
     else { $("panes").innerHTML=""; renderWeek(); renderMetrics(); renderMonths(); }
   }
@@ -2104,7 +2239,6 @@ window.JsonSource = (() => {
     if(!valid) {
       $("calendar").innerHTML=`<p class="no-results">Escolha um período entre ${date(today)} e ${date(end)}.</p>`;
       $("summary").textContent="";
-      $("alerts").hidden=true;
       return;
     }
     const people=filteredPeople(), dow=$("weekday").value, kind=$("kind").value;
@@ -2138,15 +2272,13 @@ window.JsonSource = (() => {
     const day=(label,d)=>{
       const c=coverage(people,d);
       if(c.total && c.blank===c.total) return card(label+", "+short(d),"—","Sem escala");
-      return card(label+", "+short(d),c.field+(c.need!=null?`<i> de ${c.need}</i>`:""),c.need==null?"Em campo":c.short?"▼ Abaixo do pedido":"✓ Igual ao pedido",c.short?"bad":"");
+      return card(label+", "+short(d),c.field+(c.need!=null?`<i> de ${c.need}</i>`:""),c.need==null?"Em campo":c.short?(c.field>=c.need?"▼ Falta em alguma AT":"▼ Abaixo do pedido"):"✓ Igual ao pedido",c.short?"bad":"");
     };
     $("kpis").innerHTML=card("Ativos no rodízio",now.total,extra?"+ "+plural(extra,"fora da conta","fora da conta"):"Todos contam")+
       card("Em campo hoje",none?"—":now.field,none?"Sem escala hoje":`${now.total?Math.round(now.field/now.total*100):0}% dos ativos`)+
       card("De folga hoje",none?"—":now.rest,none?"Sem escala hoje":now.away?plural(now.away,"ausente","ausentes")+" por outro motivo":"Ninguém ausente")+
       day("Sábado",saturday)+day("Domingo",sunday)+
-      card("Alertas de regra",alerts.length,alerts.length?"▼ Veja quem e quando":"✓ Nenhuma regra quebrada",alerts.length?"bad":"good");
-    $("alerts").hidden=!alerts.length;
-    $("alerts").innerHTML=alerts.length?`<b>Regras quebradas</b><ul>${alerts.map(a=>`<li>${date(a.date)} · ${esc(a.name)} · ${esc(a.rule)}</li>`).join("")}</ul>`:"";
+      card("Alertas de regra",alerts.length,alerts.length?"▼ Veja quem no sino":"✓ Nenhuma regra quebrada",alerts.length?"bad":"good");
   }
   function renderChart(people,dates) {
     const stats=dates.map(d=>coverage(people,d)), top=Math.max(1,...stats.map(s=>s.total));
@@ -2386,9 +2518,6 @@ window.JsonSource = (() => {
       card("debit","Horas devidas",clock(total("balance",debit)),many(debit)+" com saldo negativo");
   }
   function renderNotes() {
-    const notes=data.notes||[];
-    $("roster-notes").hidden=!notes.length;
-    $("roster-notes").innerHTML=notes.length?`<summary>${plural(notes.length,"ponto","pontos")} para conferir no cadastro</summary><ul>${notes.map(n=>"<li>"+esc(n)+"</li>").join("")}</ul>`:"";
     $("unplanned").hidden=!data.empty;
   }
   // Abre sozinho o último PDF guardado, na primeira vez que a gestão aparece.
@@ -2695,6 +2824,9 @@ window.JsonSource = (() => {
       setupSupervisors();
       $("supervisor").value=kept[1];
       focusDay=request.start;
+      session++;
+      setupSim();
+      renderBell();
       lock(false);
       document.body.dataset.section="roster";
       show("team");
@@ -2708,6 +2840,294 @@ window.JsonSource = (() => {
     } finally { lock(false); }
   }
   const pick = d => { selected=d; renderWeek(); };
+
+  // ---- Central de avisos (sino) ----
+  const READ="portal-5x2-avisos-lidos";
+  const saved=(key,fallback)=>{ try { return JSON.parse(localStorage.getItem(key))??fallback; } catch { return fallback; } };
+  const keep=(key,value)=>{ try { localStorage.setItem(key,JSON.stringify(value)); return true; } catch { return false; } };
+  const warningKeys=()=>[...data.alerts.map(a=>a.id+a.date+a.rule),...(data.notes||[]),...(managesInbox()?requests().filter(r=>r.status==="pendente").map(r=>r.k):[])];
+  function renderBell() {
+    const read=new Set(saved(READ,[])), fresh=warningKeys().filter(k=>!read.has(k)).length;
+    const waiting=managesInbox()?requests().filter(r=>r.status==="pendente").length:0;
+    for(const [id,n] of [["bell-count",fresh],["inbox-count",waiting]]) { $(id).textContent=n>99?"99+":n; $(id).hidden=!n; }
+    $("bell").setAttribute("aria-label","Central de avisos, "+(fresh?plural(fresh,"aviso novo","avisos novos"):"nenhum aviso novo"));
+    const groups=[...groupBy(data.alerts,a=>a.rule)].sort((a,b)=>(a[0]===Engine.LONG_REST)-(b[0]===Engine.LONG_REST));
+    const notes=data.notes||[];
+    $("bell-panel").innerHTML=(waiting?`<section><h2>Solicitações <small>${waiting}</small></h2><ul><li><button data-go="inbox">${plural(waiting,"pedido espera","pedidos esperam")} sua avaliação ${icon("right")}</button></li></ul></section>`:"")+
+      groups.map(([rule,items])=>`<section><h2>${esc(caps(rule))} <small>${plural(items.length,"técnico","técnicos")}</small></h2>
+        ${rule===Engine.LONG_REST?"<p>A escala traz F na semana inteira. Se for férias, o código certo é FE, que não conta como regra quebrada.</p>":""}
+        <ul>${items.sort((a,b)=>a.date<b.date?-1:1).map(a=>`<li><button data-who="${esc(a.id)}" data-day="${a.date}">${esc(a.name)}<small>${date(a.date)}</small></button></li>`).join("")}</ul></section>`).join("")+
+      (notes.length?`<section><h2>Conferir no cadastro <small>${notes.length}</small></h2><ul>${notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></section>`:"")||
+      "<section><h2>Nenhum aviso</h2><p>Nenhuma regra quebrada e nada para conferir no cadastro.</p></section>";
+  }
+  function toggleBell(open) {
+    if($("bell-panel").hidden===!open) return;
+    $("bell-panel").hidden=!open;
+    $("bell").setAttribute("aria-expanded",String(open));
+    if(!open) return;
+    keep(READ,warningKeys());
+    $("bell-count").hidden=true;
+  }
+  $("bell").onclick=()=>toggleBell($("bell-panel").hidden);
+  document.addEventListener("click",event=>{ if(!event.target.closest("#bell-box")) toggleBell(false); });
+  document.addEventListener("keydown",event=>{ if(event.key==="Escape" && !$("bell-panel").hidden) { toggleBell(false); $("bell").focus(); } });
+  $("bell-panel").onclick=event=>{
+    const button=event.target.closest("button");
+    if(!button || busy) return;
+    toggleBell(false);
+    if(button.dataset.go) { show(button.dataset.go); return; }
+    openPerson(button.dataset.who);
+    pick(button.dataset.day<first?first:button.dataset.day);
+  };
+
+  // ---- Simulador: a conta de uma mudança ----
+  // overlay guarda alterações já aprovadas e ainda não publicadas: {id:{data:código}}.
+  const median=list=>[...list].sort((a,b)=>a-b)[Math.floor(list.length/2)]||0;
+  const normals=new Map();
+  const crewOf=area=>data.people.filter(p=>active(p) && p.area===area);
+  // O dia útil normal da área: o meio da lista de quantos ficam em campo em cada dia útil publicado.
+  function normalDay(area) {
+    const key=session+"/"+area;
+    if(!normals.has(key)) {
+      const crew=crewOf(area);
+      normals.set(key,median(span(today,end).filter(d=>dayType(d)==="weekday").map(d=>crew.filter(p=>codeOf(p,d)==="T").length)));
+    }
+    return normals.get(key);
+  }
+  function simulate(p,set,overlay={}) {
+    const base={...data.past?.[p.id],...data.schedule[p.id],...overlay[p.id]}, after={...base,...set};
+    const changed=Object.keys(set).filter(d=>set[d]!==base[d]).sort(), problems=[], rows=[];
+    const was=new Set(Engine.check(base,first,end).map(v=>v.date+v.rule));
+    for(const v of Engine.check(after,first,end)) {
+      if(was.has(v.date+v.rule) || v.rule===Engine.LONG_REST) continue;
+      problems.push(v.rule==="menos de 2 folgas na semana"?`Semana de ${short(monday(v.date))} fica com menos de 2 folgas.`:`${short(v.date)}: ${v.rule}.`);
+    }
+    for(const from of new Set(changed.map(monday))) {
+      const week=span(from,add(from,6)), rest=codes=>week.filter(d=>resting(codes[d])).length;
+      if(rest(after)>rest(base)) problems.push(`Semana de ${short(from)} fica com ${rest(after)} folgas. Escolha também um dia para trabalhar.`);
+    }
+    if(!active(p)) problems.push("Este técnico está sem AT ou fora do rodízio no cadastro, então não dá para conferir a equipe dele.");
+    else for(const d of changed) {
+      const crew=crewOf(p.area), kind=dayType(d), normal=normalDay(p.area);
+      const before=crew.filter(q=>(overlay[q.id]?.[d]??codeOf(q,d))==="T").length;
+      const now=before+(after[d]==="T")-(base[d]==="T"), asked=needed(p.area,d);
+      const plan=data.services?.[p.area.toUpperCase()], jobs=plan&&data.maxServices?Number(weekday(d)===6?plan.sabado:kind!=="weekday"?plan.domingo:plan.diaUtil)||0:0;
+      const floor=Math.max(asked??Math.ceil(normal/(1+data.slack/100)-1e-9),jobs?Math.ceil(jobs/data.maxServices):0)||0;
+      const share=n=>jobs?(n?(jobs/n).toLocaleString("pt-BR",{maximumFractionDigits:1})+" por técnico":"—"):null;
+      const reference=asked??normal, load=n=>n?Math.round((reference/n-1)*100):null;
+      const signed=n=>n==null?"—":n>0?"+"+n+"%":n<0?"−"+-n+"%":"normal";
+      const bad=now<before && now<floor;
+      rows.push({d,before,now,floor,bad,from:base[d],to:after[d],load:share(now)??signed(load(now))});
+      if(bad) problems.push(`${short(d)}: ${p.area} fica com ${now} em campo, e o mínimo do dia é ${floor}.`);
+    }
+    return {ok:changed.length>0 && !problems.length,changed,problems,rows};
+  }
+  const flip=(code,d)=>working(code)?(data.holidays[d]?"FR":"F"):"T";
+  const fixed=(p,d)=>d<=today || !(working(codeOf(p,d))||resting(codeOf(p,d)));
+  const dayName=d=>days[weekday(d)].toLowerCase()+" "+short(d);
+  function simTable(result) {
+    return result.rows.length?`<div class="sim-table"><table><thead><tr><th>Dia</th><th>Muda</th><th>Em campo na AT</th><th>Mínimo</th><th>${data.maxServices&&result.rows.some(r=>/por/.test(r.load))?"Serviços":"Carga por técnico"}</th><th></th></tr></thead><tbody>
+      ${result.rows.map(r=>`<tr><td>${dayName(r.d)}</td><td>${esc(labels[r.from]||"—")} → <b>${esc(labels[r.to]||"—")}</b></td><td>${r.before} → <b>${r.now}</b></td><td>${r.floor}</td><td>${r.load}</td><td class="${r.bad?"bad":"good"}">${r.bad?"▼ Abaixo":"✓ Cabe"}</td></tr>`).join("")}</tbody></table></div>`:"";
+  }
+
+  // ---- Simulador: tela ----
+  const WHO="portal-5x2-quem-pede", MAX_CHANGES=10;
+  let sim={id:"",set:{},reason:""};
+  function setupSim() {
+    const bosses=["coordenador","supervisor"].map(role=>[role,byName(data.people.filter(p=>p.role===role))]);
+    $("sim-who").innerHTML=option("","Escolha seu nome")+bosses.filter(([,l])=>l.length).map(([role,list])=>`<optgroup label="${role==="supervisor"?"Supervisores":"Coordenadores"}">${list.map(p=>option(p.id,p.name)).join("")}</optgroup>`).join("");
+    const mine=me.role==="supervisor"||me.role==="coordenador"?me.id:saved(WHO,"");
+    $("sim-who").value=user(mine)?mine:"";
+    if($("sim-who").selectedIndex<0) $("sim-who").value="";
+    sim={id:"",set:{},reason:""};
+    simTechs();
+  }
+  function simTechs() {
+    const who=$("sim-who").value;
+    const team=byName(data.people.filter(p=>p.role==="tecnico" && Object.keys(data.schedule[p.id]||{}).length && (!who||p.parent===who||bossOf(p)===who)));
+    if(!team.some(p=>p.id===sim.id)) sim={id:"",set:{},reason:sim.reason};
+    $("sim-tech").innerHTML=option("",who?"Escolha o técnico ("+team.length+" na equipe)":"Escolha o técnico")+team.map(p=>option(p.id,p.name+" · "+p.area)).join("");
+    $("sim-tech").value=sim.id;
+    renderSim();
+  }
+  function renderSim() {
+    const p=user(sim.id), body=$("sim-body"), left=body.querySelector(".sim-line")?.scrollLeft||0;
+    if(!p) { body.innerHTML='<p class="sim-hint">Escolha o técnico para ver a linha do tempo dele.</p>'; return; }
+    const result=simulate(p,sim.set), weeks=[...new Set(span(today,end).map(monday))];
+    // Dias que, somados ao que já foi marcado, fazem a mudança caber.
+    let fits=[];
+    if(result.changed.length && !result.ok && result.changed.length<MAX_CHANGES) {
+      const near=span(add(result.changed[0],-7),add(result.changed.at(-1),7)).filter(d=>d<=end && !(d in sim.set) && !fixed(p,d));
+      fits=near.filter(d=>simulate(p,{...sim.set,[d]:flip(codeOf(p,d),d)}).ok);
+    }
+    const line=weeks.map(from=>`<div class="sim-week"><small>${short(from)} a ${short(add(from,6))}</small><div>${span(from,add(from,6)).map(d=>{
+      const code=codeOf(p,d), next=sim.set[d], holiday=data.holidays[d], shown=next||code;
+      const title=full(d)+", "+(labels[code]||"Sem escala")+(next?", muda para "+labels[next]:"")+(holiday?", feriado: "+holiday:"")+(fits.includes(d)?", este dia resolve":"");
+      return `<button type="button" data-sim="${d}" class="${labels[shown]?shown:""}${weekend(d)?" we":""}${holiday?" ho":""}${next?" changed":""}${fits.includes(d)?" fits":""}" aria-pressed="${Boolean(next)}" title="${esc(title)}" aria-label="${esc(title)}" ${fixed(p,d)?"disabled":""}>
+        <small>${days[weekday(d)]}</small><small>${d.slice(-2)}</small><span>${next?`<s>${esc(code)}</s>`:""}${esc(shown||"—")}</span></button>`;
+    }).join("")}</div></div>`).join("");
+    const start=`<p class="sim-hint">Clique no dia que vai mudar: trabalho (T) vira folga (F), e folga vira trabalho. Para manter 2 folgas na semana, marque os dois dias da troca.</p>`;
+    body.innerHTML=`<div class="sim-line" tabindex="0" role="group" aria-label="Linha do tempo de ${esc(p.name)}">${line}</div>`+(!result.changed.length?start:`<div class="sim-out"><div>
+      <div class="verdict${result.ok?"":" no"}" role="status">${result.ok?"✓ A mudança cabe: a equipe e a carga do dia ficam dentro do limite.":"A mudança não cabe do jeito que está."}${result.problems.length?`<ul>${result.problems.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}</div>
+      ${fits.length?`<div class="fit-days">Dias que resolvem: ${fits.slice(0,8).map(d=>`<button type="button" data-fit="${d}">${dayName(d)}</button>`).join("")}</div>`:!result.ok?'<p class="fit-days">Nenhum outro dia sozinho resolve. Tente outra data.</p>':""}
+      ${simTable(result)}</div>
+      <div class="sim-send">${result.ok?`<label>Motivo do pedido<textarea id="sim-reason" maxlength="200" placeholder="Ex.: consulta marcada, troca combinada com a equipe">${esc(sim.reason)}</textarea></label>
+        <div><button type="button" class="primary" id="sim-mail">Enviar ao administrador</button><button type="button" class="outline" id="sim-copy">Copiar para o Teams</button></div>
+        <p id="sim-status" role="status">A escala só muda depois que o administrador aprovar.</p>`:""}
+        <div><button type="button" class="text-button" id="sim-clear">Desfazer tudo</button></div></div></div>`);
+    body.querySelector(".sim-line").scrollLeft=left;
+  }
+  function flipDay(d) {
+    const p=user(sim.id);
+    if(d in sim.set) delete sim.set[d];
+    else if(Object.keys(sim.set).length<MAX_CHANGES) sim.set[d]=flip(codeOf(p,d),d);
+    renderSim();
+    $("sim-body").querySelector(`[data-sim="${d}"]`)?.focus({preventScroll:true});
+  }
+  // O pedido viaja dentro do link, depois do #, que o navegador não manda para o servidor.
+  const pack=object=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(object)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  const unpack=text=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(text.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))));
+  function requestText() {
+    const p=user(sim.id), who=user($("sim-who").value), status=$("sim-status");
+    if(!who) { status.textContent="Escolha seu nome em \u201cQuem está pedindo\u201d."; $("sim-who").focus(); return null; }
+    if(!sim.reason.trim()) { status.textContent="Escreva o motivo do pedido."; $("sim-reason").focus(); return null; }
+    const result=simulate(p,sim.set);
+    if(!result.ok) return null;
+    const body={k:Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>n.toString(36)).join(""),t:p.id,w:who.id,r:sim.reason.trim(),a:today,s:Object.fromEntries(result.changed.map(d=>[d,codeOf(p,d)+">"+sim.set[d]]))};
+    const link=location.origin+location.pathname+"#gestor&pedido="+pack(body);
+    return {subject:"Alteração de escala: "+p.name+" ("+p.area+")",
+      text:`Técnico: ${p.name} (${p.area})\nPedido por: ${who.name}\n${result.changed.map(d=>`${dayName(d)}: ${labels[codeOf(p,d)]} -> ${labels[sim.set[d]]}`).join("\n")}\nMotivo: ${body.r}\n\nAbrir na caixa de solicitações:\n${link}`};
+  }
+  $("sim-who").onchange=()=>{ keep(WHO,$("sim-who").value); simTechs(); };
+  $("sim-tech").onchange=()=>{ sim={id:$("sim-tech").value,set:{},reason:sim.reason}; renderSim(); };
+  $("sim-body").oninput=event=>{ if(event.target.id==="sim-reason") sim.reason=event.target.value; };
+  $("sim-body").onclick=async event=>{
+    const button=event.target.closest("button");
+    if(!button) return;
+    if(button.dataset.sim) return flipDay(button.dataset.sim);
+    if(button.dataset.fit) return flipDay(button.dataset.fit);
+    if(button.id==="sim-clear") { sim.set={}; return renderSim(); }
+    if(source.demo) { $("sim-status").textContent="Na demonstração o pedido não é enviado."; return; }
+    const mail=requestText();
+    if(!mail) return;
+    if(button.id==="sim-mail") {
+      const link=document.createElement("a");
+      link.href="mailto:"+(data.adminMail||"")+"?subject="+encodeURIComponent(mail.subject)+"&body="+encodeURIComponent(mail.text.replace(/\n/g,"\r\n"));
+      link.click();
+      $("sim-status").textContent="O e-mail foi aberto com o pedido pronto"+(data.adminMail?"":", sem destinatário: preencha o do administrador")+". Falta clicar em Enviar nele.";
+    } else {
+      try { await navigator.clipboard.writeText(mail.subject+"\n"+mail.text); $("sim-status").textContent="Pedido copiado. Cole na conversa com o administrador no Teams."; }
+      catch { $("sim-status").textContent="O navegador não deixou copiar. Use o envio por e-mail."; }
+    }
+  };
+
+  // ---- Caixa de solicitações: fica no navegador de cada gestor ----
+  const BOX="portal-5x2-pedidos";
+  const managesInbox=()=>Boolean(source.amend) && !source.readOnly;
+  const requests=()=>saved(BOX,[]);
+  // O link vem de fora: só entra o que tem o formato certo.
+  function readRequest(text) {
+    const code=String(text).match(/pedido(?:=|%3D)([\w-]+)/i)?.[1];
+    if(!code) throw Error("Não achei um pedido nesse texto. Cole o link inteiro que veio no e-mail.");
+    let r;
+    try { r=unpack(code); } catch { throw Error("O link do pedido está cortado. Peça para enviar de novo."); }
+    const list=Object.entries(r?.s||{});
+    if(typeof r?.k!=="string" || !r.k || !list.length || list.length>MAX_CHANGES || list.some(([d,c])=>!/^\d{4}-\d\d-\d\d$/.test(d) || !/^(T|TD|TR|F|FR|FC|FO)>(T|F|FR)$/.test(c)) || user(r.t)?.role!=="tecnico")
+      throw Error("O pedido não confere com o cadastro atual. Peça para enviar de novo.");
+    return {k:r.k.slice(0,40),t:r.t,w:String(r.w||""),r:String(r.r||"").slice(0,200),a:/^\d{4}-\d\d-\d\d$/.test(r.a)?r.a:today,s:Object.fromEntries(list),status:"pendente"};
+  }
+  function receive(text) {
+    const r=readRequest(text), box=requests();
+    if(box.some(x=>x.k===r.k)) return "Este pedido já estava na caixa.";
+    if(!keep(BOX,[r,...box])) throw Error("O navegador não deixou guardar o pedido. Libere o armazenamento do site.");
+    return "Pedido recebido na caixa de solicitações.";
+  }
+  function takeRequest() {
+    if(!/pedido=/.test(location.hash)) return "";
+    const hash=location.hash;
+    history.replaceState(null,"","#gestor");
+    try { return receive(hash); } catch(error) { return error.message; }
+  }
+  const setOf=r=>Object.fromEntries(Object.entries(r.s).map(([d,c])=>[d,c.split(">")[1]]));
+  function approvedOverlay(except) {
+    const overlay={};
+    for(const r of requests()) if(r.status==="aprovada" && r.k!==except) overlay[r.t]={...overlay[r.t],...setOf(r)};
+    return overlay;
+  }
+  const bossName=r=>user(r.w)?.name||r.w.replace(/^[CS]:/,"")||"não informado";
+  function renderInbox() {
+    const box=requests(), approved=box.filter(r=>r.status==="aprovada").length, solved=box.filter(r=>["recusada","publicada"].includes(r.status)).length;
+    const names={pendente:"Pendente",aprovada:"Aprovada, falta publicar",recusada:"Recusada",publicada:"Publicada"};
+    const rank={pendente:0,aprovada:1,publicada:2,recusada:2};
+    $("inbox").innerHTML=`<div id="inbox-top"><form><label>Recebeu pelo Teams? Cole o link do pedido<input id="inbox-paste" autocomplete="off"></label><button class="outline">Adicionar</button></form>
+      <div>${solved?'<button type="button" class="text-button" id="inbox-clean">Limpar resolvidas</button>':""}<button type="button" class="primary" id="inbox-publish" ${approved?"":"disabled"}>${approved?"Publicar "+plural(approved,"aprovada","aprovadas"):"Nada para publicar"}</button></div></div>`+
+      (box.length?[...box].sort((a,b)=>rank[a.status]-rank[b.status]).map(r=>{
+        const p=user(r.t), open=["pendente","aprovada"].includes(r.status);
+        if(!p) return `<article class="ask done"><h2>${esc(r.t)}</h2><p class="who">Este técnico saiu do cadastro.</p></article>`;
+        const overlay=approvedOverlay(r.k), result=open?simulate(p,setOf(r),overlay):null;
+        const moved=open && Object.entries(r.s).some(([d,c])=>(overlay[p.id]?.[d]??codeOf(p,d))!==c.split(">")[0]), late=open && Object.keys(r.s).some(d=>d<today);
+        const block=moved?"A escala deste técnico mudou depois do pedido. Peça para simular de novo.":late?"Um dos dias do pedido já passou.":"";
+        return `<article class="ask${open?"":" done"}" data-k="${esc(r.k)}"><div><h2>${esc(p.name)}<span class="tag ${r.status}">${names[r.status]}</span></h2>
+          <p class="who">${esc(p.area)} · pedido por ${esc(bossName(r))} em ${date(r.a)}</p></div>
+          <div class="acts">${r.status==="pendente"?`<button class="primary" data-act="aprovada" ${block?"disabled":""}>${!block && !result.ok?"Aprovar mesmo assim":"Aprovar"}</button><button class="outline" data-act="recusada">Recusar</button>`:
+            r.status==="publicada"?'<button class="outline" data-act="copiar">Copiar resposta</button>':
+            `<button class="outline" data-act="copiar">Copiar resposta</button><button class="text-button" data-act="pendente">Voltar para pendente</button>`}</div>
+          <blockquote>${esc(r.r)}</blockquote>
+          ${open?`<div class="verdict${block||!result.ok?" no":""}">${block||(result.ok?"✓ Cabe na escala de hoje.":"Não cabe mais na escala de hoje.")}${!block && result.problems.length?`<ul>${result.problems.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}</div>${block?"":simTable(result)}`:
+            `<p class="who">${Object.entries(r.s).map(([d,c])=>dayName(d)+": "+c.split(">").map(x=>labels[x]).join(" → ")).join(" · ")}</p>`}</article>`;
+      }).join(""):'<p class="sim-hint">Nenhuma solicitação. Quando um supervisor enviar um pedido, abra o link do e-mail e ele aparece aqui.</p>');
+  }
+  function mark(k,status) {
+    keep(BOX,requests().map(r=>r.k===k?{...r,status}:r));
+    renderInbox();
+    renderBell();
+  }
+  $("inbox").onsubmit=event=>{
+    event.preventDefault();
+    let text;
+    try { text=receive($("inbox-paste").value); } catch(error) { text=error.message; }
+    renderInbox();
+    renderBell();
+    notice(text);
+  };
+  $("inbox").onclick=async event=>{
+    const button=event.target.closest("button");
+    if(!button || busy) return;
+    if(button.id==="inbox-clean") { keep(BOX,requests().filter(r=>["pendente","aprovada"].includes(r.status))); renderInbox(); return; }
+    if(button.id==="inbox-publish") return publishApproved();
+    const act=button.dataset.act, r=requests().find(x=>x.k===button.closest("[data-k]")?.dataset.k);
+    if(!act || !r) return;
+    if(act!=="copiar") return mark(r.k,act);
+    const verb={aprovada:"foi aprovada e entra na próxima publicação",publicada:"foi aprovada e já está na escala",recusada:"não foi aprovada"}[r.status];
+    const text=`A alteração de escala de ${user(r.t).name} (${Object.entries(r.s).map(([d,c])=>dayName(d)+": "+labels[c.split(">")[1]].toLowerCase()).join(", ")}) ${verb}.`;
+    try { await navigator.clipboard.writeText(text); notice("Resposta copiada. Cole no Teams ou no e-mail para "+bossName(r)+"."); } catch { notice(text); }
+  };
+  async function publishApproved() {
+    const list=requests().filter(r=>r.status==="aprovada");
+    if(!list.length) return;
+    lock(true);
+    let text;
+    try {
+      await source.amend(list.map(r=>({id:r.t,set:setOf(r)})));
+      const done=new Set(list.map(r=>r.k));
+      keep(BOX,requests().map(r=>done.has(r.k)?{...r,status:"publicada"}:r));
+      data=await source.state(first,end,today);
+      me=user(data.me);
+      person=user(person.id)||me;
+      session++;
+      setupSim();
+      renderIdentity();
+      text=plural(list.length,"alteração entrou","alterações entraram")+" na escala. O arquivo escala.json foi baixado: suba na pasta dados do repositório para todos verem.";
+    } catch(error) { text=error.message; }
+    lock(false);
+    renderInbox();
+    renderBell();
+    notice(text);
+    window.scrollTo(0,0);
+  }
+  // Link de pedido aberto numa aba que já estava no portal.
+  window.addEventListener("hashchange",()=>{ if(source===window.JsonSource && location.hash.startsWith("#gestor")) start(); });
+
   $("panes").onclick=event=>{
     const day=event.target.closest("[data-date]");
     if (day) pick(day.dataset.date);

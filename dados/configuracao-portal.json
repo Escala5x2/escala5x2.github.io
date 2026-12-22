@@ -1,4 +1,6 @@
 {
+ "emailGestor": "",
+ "folgaDeCarga": 10,
  "foraDoRodizio": {
   "areas": [
    "CABISTAS",
