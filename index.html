@@ -589,7 +589,6 @@ h3 .ico{width:16px;height:16px;color:var(--work-ink)}
 .sheet:after{content:"";position:absolute;right:0;top:0;width:32%;height:25%;background:#8eacff}
 .small .sheet{width:34px;height:42px;background:var(--work)}
 #hours-result{margin-top:6px}
-#hours-notes{margin-bottom:6px}
 #hours-filters{display:grid;grid-template-columns:2fr 1fr 1.4fr;gap:10px;background:var(--paper);border-radius:16px;padding:14px 16px 16px;margin-bottom:6px}
 .split{display:grid;grid-template-columns:5fr 2fr;gap:6px;margin:6px 0 32px}
 #hours-chart,#hours-first{background:var(--paper);border-radius:16px;padding:20px 22px;min-width:0}
@@ -952,7 +951,6 @@ footer.frame{display:flex;align-items:center;justify-content:space-between;flex-
           <input type="file" id="file" accept="application/pdf,.pdf" hidden>
         </div>
         <div id="hours-result" hidden>
-          <details id="hours-notes" class="warning"></details>
           <form id="hours-filters">
             <label>Técnico<input type="search" id="h-search" placeholder="Nome ou matrícula"></label>
             <label>Área<select id="h-area"></select></label>
@@ -1298,7 +1296,7 @@ window.Hours = (() => {
     return Math.floor(t/12)+"-"+String(t%12+1).padStart(2,"0");
   };
   const lastDay=m=>m+"-"+String(new Date(Date.UTC(Number(m.slice(0,4)),Number(m.slice(5)),0)).getUTCDate()).padStart(2,"0");
-  // Cada mês pode ser compensado até o último dia do sexto mês seguinte.
+  // Cada mês pode ser compensado em 6 meses, até o último dia do sexto mês seguinte: junho vale até 31 de dezembro.
   const deadline=month=>{
     return lastDay(shift(month,6));
   };
@@ -1335,7 +1333,7 @@ window.Hours = (() => {
 
   // pages: lista de páginas, cada uma com palavras {text,x,y,w}. y cresce para baixo.
   function parse(pages, known=[]) {
-    const ids=new Set(known.map(key)), rows=[], notes=[], found=new Map(), legend=new Map();
+    const ids=new Set(known.map(key)), rows=[], notes=[], found=new Map(), printed=new Set();
     let layout=null, total=0, place=null;
     pages.forEach((raw,index)=>{
       // Junta o sinal quando ele vem separado do número.
@@ -1352,8 +1350,10 @@ window.Hours = (() => {
       }
       for(const line of lines) {
         const text=plain(line.words.sort((a,b)=>a.x-b.x).map(w=>w.text).join(" "));
-        const hit=text.match(/mes\s+([a-z]+).*?(\d\d)\.(\d\d)\.(20\d\d)/);
-        if(hit && NAMES.includes(hit[1])) legend.set(NAMES.indexOf(hit[1]),hit[4]+"-"+hit[3]+"-"+hit[2]);
+        // Na legenda da folha o mês e o prazo ficam em alturas diferentes, então a linha não diz de que mês é a data.
+        // O prazo sai sempre da regra dos 6 meses, e as datas impressas servem só para conferir.
+        const hit=text.match(/compensar ate\s+(\d\d)\.(\d\d)\.(20\d\d)/);
+        if(hit) printed.add(hit[3]+"-"+hit[2]+"-"+hit[1]);
       }
       const own=header(words);
       if(own) layout=own;
@@ -1405,8 +1405,10 @@ window.Hours = (() => {
       const index=Number(c.id.slice(2));
       let month=shift(ref,-1);
       while(Number(month.slice(5))-1!==index) month=shift(month,-1);
-      return {index,month,until:legend.get(index)||deadline(month)};
+      return {index,month,until:deadline(month)};
     });
+    const strange=[...printed].filter(d=>!columns.some(c=>c.until===d));
+    if(strange.length) notes.push("A legenda do PDF traz prazos fora da regra dos 6 meses: "+strange.sort().map(d=>d.split("-").reverse().join("/")).join(", ")+". O portal usou os 6 meses.");
     const people=rows.map(r=>{
       const {transfer=null,accrued=null,balance=0,he50=null,he100=null,late=null,absent=null}=r.values;
       const months=columns.map(c=>r.months[c.index]??0), sum=months.reduce((a,b)=>a+b,0);
@@ -1574,10 +1576,10 @@ window.PortalSource = (() => {
     }
     pages.push(out);
     out="";
-    write("Campo",40,540,9); write("Descritivo",260,540,9);
+    write("Se refere a soma das horas de banco acumuladas + mês vigente",260,535,9); write("Saldo total",40,520,9);
     for(let i=0;i<6;i++) {
       const m=new Date(Date.UTC(year,month-7+i,1)).toISOString().slice(0,7), until=Hours.deadline(m);
-      write((i+1)+"º mês "+names[Number(m.slice(5))-1].replace(/^./,c=>c.toUpperCase()),40,520-i*15,9);
+      write((i+1)+"º mês "+names[Number(m.slice(5))-1].replace(/^./,c=>c.toUpperCase()),40,505-i*15,9);
       write("Saldo a compensar até "+until.split("-").reverse().join("."),260,520-i*15,9);
     }
     pages.push(out);
@@ -2627,6 +2629,7 @@ window.JsonSource = (() => {
       $("hours-filters").reset();
       if(mode==="team") section(document.body.dataset.section);
       renderSim();
+      renderBell();
     } catch(error) {
       if(mine!==session) return;
       if(stored) throw error;
@@ -2642,6 +2645,16 @@ window.JsonSource = (() => {
     if(!file) return;
     if(file.size>40*1024*1024) { hoursMessage("O PDF passa de 40 MB. Exporte um período ou uma área por vez.",true); return; }
     openPdf(async()=>new Uint8Array(await file.arrayBuffer()),file.name);
+  }
+  // Pontos a conferir no PDF. Aparecem na central de avisos.
+  function hoursNotes() {
+    if(!report) return [];
+    const age=(Number(today.slice(0,4))-Number(report.ref.slice(0,4)))*12+Number(today.slice(5,7))-Number(report.ref.slice(5));
+    const out=report.rows.filter(r=>!r.person), notes=[...report.notes];
+    if(age>1) notes.unshift(`O relatório é de ${monthName(report.ref).toLowerCase()} de ${report.ref.slice(0,4)}, ${age} meses atrás. Confira se há um mais novo.`);
+    if(out.length) notes.push(plural(out.length,"matrícula do PDF não está","matrículas do PDF não estão")+" no seu cadastro: "+out.slice(0,12).map(r=>r.id).join(", ")+(out.length>12?"…":"")+".");
+    if(report.missing.length) notes.push(plural(report.missing.length,"técnico seu não aparece","técnicos seus não aparecem")+" no PDF: "+report.missing.slice(0,12).map(p=>p.name).join(", ")+(report.missing.length>12?"…":"")+".");
+    return notes;
   }
   function renderHours() {
     $("drop").classList.toggle("small",Boolean(report));
@@ -2659,13 +2672,6 @@ window.JsonSource = (() => {
     const keep=$("h-area").value;
     $("h-area").innerHTML=option("","Todas")+areas.map(a=>option(a,a)).join("");
     $("h-area").value=areas.includes(keep)?keep:"";
-    const age=(Number(today.slice(0,4))-Number(report.ref.slice(0,4)))*12+Number(today.slice(5,7))-Number(report.ref.slice(5));
-    const out=report.rows.filter(r=>!r.person), notes=[...report.notes];
-    if(age>1) notes.unshift(`O relatório é de ${monthName(report.ref).toLowerCase()} de ${report.ref.slice(0,4)}, ${age} meses atrás. Confira se há um mais novo.`);
-    if(out.length) notes.push(plural(out.length,"matrícula do PDF não está","matrículas do PDF não estão")+" no seu cadastro: "+out.slice(0,12).map(r=>r.id).join(", ")+(out.length>12?"…":"")+".");
-    if(report.missing.length) notes.push(plural(report.missing.length,"técnico seu não aparece","técnicos seus não aparecem")+" no PDF: "+report.missing.slice(0,12).map(p=>p.name).join(", ")+(report.missing.length>12?"…":"")+".");
-    $("hours-notes").hidden=!notes.length;
-    $("hours-notes").innerHTML=`<summary>${plural(notes.length,"ponto","pontos")} para conferir</summary><ul>${notes.map(n=>"<li>"+esc(n)+"</li>").join("")}</ul>`;
     renderHoursData();
   }
   function renderHoursData() {
@@ -2728,7 +2734,7 @@ window.JsonSource = (() => {
   $("pick").onclick=()=>$("file").click();
   $("file").onchange=event=>{ chooseFile(event.target.files[0]); event.target.value=""; };
   $("sample").onclick=()=>openPdf(async()=>source.samplePdf(),"exemplo-banco-de-horas.pdf");
-  $("forget").onclick=()=>{ report=null; hoursMessage(""); renderSim(); renderHours(); $("pick").focus(); };
+  $("forget").onclick=()=>{ report=null; hoursMessage(""); renderSim(); renderBell(); renderHours(); $("pick").focus(); };
   $("store").onclick=async()=>{
     const mine=report;
     $("store").disabled=true;
@@ -2930,19 +2936,25 @@ window.JsonSource = (() => {
   const READ="portal-5x2-avisos-lidos";
   const saved=(key,fallback)=>{ try { return JSON.parse(localStorage.getItem(key))??fallback; } catch { return fallback; } };
   const keep=(key,value)=>{ try { localStorage.setItem(key,JSON.stringify(value)); return true; } catch { return false; } };
-  const warningKeys=()=>[...data.alerts.map(a=>a.id+a.date+a.rule),...(data.notes||[]),...(managesInbox()?requests().filter(r=>r.status==="pendente").map(r=>r.k):[])];
+  // Quem tem horas do banco com prazo neste mês, do maior para o menor.
+  const dueNow=()=>report?data.people.filter(p=>p.role==="tecnico").map(p=>({p,n:bankOf(p)?.now||0})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n):[];
+  const DUE_SHOWN=8;
+  const warningKeys=()=>[...data.alerts.map(a=>a.id+a.date+a.rule),...(data.notes||[]),...hoursNotes(),...(dueNow().length?["bh "+thisMonth+" "+report.ref]:[]),...(managesInbox()?requests().filter(r=>r.status==="pendente").map(r=>r.k):[])];
   function renderBell() {
     const read=new Set(saved(READ,[])), fresh=warningKeys().filter(k=>!read.has(k)).length;
     const waiting=managesInbox()?requests().filter(r=>r.status==="pendente").length:0;
     for(const [id,n] of [["bell-count",fresh],["inbox-count",waiting]]) { $(id).textContent=n>99?"99+":n; $(id).hidden=!n; }
     $("bell").setAttribute("aria-label","Central de avisos, "+(fresh?plural(fresh,"aviso novo","avisos novos"):"nenhum aviso novo"));
     const groups=[...groupBy(data.alerts,a=>a.rule)].sort((a,b)=>(a[0]===Engine.LONG_REST)-(b[0]===Engine.LONG_REST));
-    const notes=data.notes||[];
+    const notes=data.notes||[], due=dueNow(), sheet=hoursNotes();
     $("bell-panel").innerHTML=(waiting?`<section><h2>Solicitações <small>${waiting}</small></h2><ul><li><button data-go="inbox">${plural(waiting,"pedido espera","pedidos esperam")} sua avaliação ${icon("right")}</button></li></ul></section>`:"")+
+      (due.length?`<section><h2>Horas do banco vencem em ${lastDay(thisMonth).slice(0,5)} <small>${plural(due.length,"técnico","técnicos")}</small></h2><p>${clock(due.reduce((t,x)=>t+x.n,0))} a tirar até o fim do mês.</p>
+        <ul>${due.slice(0,DUE_SHOWN).map(({p,n})=>`<li><button data-who="${esc(p.id)}">${esc(p.name)}<small>${clock(n)}</small></button></li>`).join("")}${due.length>DUE_SHOWN?`<li><button data-due>Ver os ${due.length} na escala ${icon("right")}</button></li>`:""}</ul></section>`:"")+
       groups.map(([rule,items])=>`<section><h2>${esc(caps(rule))} <small>${plural(items.length,"técnico","técnicos")}</small></h2>
         ${rule===Engine.LONG_REST?"<p>A escala traz F na semana inteira. Se for férias, o código certo é FE, que não conta como regra quebrada.</p>":""}
         <ul>${items.sort((a,b)=>a.date<b.date?-1:1).map(a=>`<li><button data-who="${esc(a.id)}" data-day="${a.date}">${esc(a.name)}<small>${date(a.date)}</small></button></li>`).join("")}</ul></section>`).join("")+
-      (notes.length?`<section><h2>Conferir no cadastro <small>${notes.length}</small></h2><ul>${notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></section>`:"")||
+      (notes.length?`<section><h2>Conferir no cadastro <small>${notes.length}</small></h2><ul>${notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></section>`:"")+
+      (sheet.length?`<section><h2>Conferir no banco de horas <small>${sheet.length}</small></h2><ul>${sheet.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></section>`:"")||
       "<section><h2>Nenhum aviso</h2><p>Nenhuma regra quebrada e nada para conferir no cadastro.</p></section>";
   }
   function toggleBell(open) {
@@ -2961,8 +2973,17 @@ window.JsonSource = (() => {
     if(!button || busy) return;
     toggleBell(false);
     if(button.dataset.go) { show(button.dataset.go); return; }
+    if(button.hasAttribute("data-due")) {
+      show("team");
+      section("roster");
+      resetFilters();
+      $("bank-filter").value="now";
+      renderTeam();
+      $("calendar").scrollIntoView({block:"start"});
+      return;
+    }
     openPerson(button.dataset.who);
-    pick(button.dataset.day<first?first:button.dataset.day);
+    if(button.dataset.day) pick(button.dataset.day<first?first:button.dataset.day);
   };
 
   // ---- Simulador: a conta de uma mudança ----

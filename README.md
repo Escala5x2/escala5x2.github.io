@@ -51,6 +51,8 @@ O botão de lua ou sol no topo troca o tema, e a escolha fica salva no navegador
 
 ## Banco de horas
 O PDF é lido no navegador de cada pessoa e não é guardado em lugar nenhum.
+Cada mês vale 6 meses, até o último dia do sexto mês seguinte: horas de junho vencem em 31 de dezembro. O portal calcula esse prazo e usa a legenda do PDF só para conferir.
+Os avisos do PDF e quem tem horas vencendo no mês aparecem no sininho.
 
 ## Sobre dados pessoais (LGPD)
 Este repositório e o site são públicos. Tudo que está em `dados/` pode ser lido por qualquer pessoa que souber o endereço.
