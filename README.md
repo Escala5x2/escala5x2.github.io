@@ -27,10 +27,12 @@ Até o commit, a escala existe só no navegador de quem gerou. O `#gestor` não 
 
 ## Simulador e caixa de solicitações
 1. Na Gestão, o supervisor escolhe o nome dele e o técnico, clica nos dias que quer trocar e vê se a mudança cabe.
-2. Se couber, ele envia por e-mail (ou copia para o Teams). O pedido vai dentro do link.
+2. Cada técnico alterado fica na lista **Alterações para enviar**, que continua lá se a página for fechada. No fim, ele envia tudo de uma vez por e-mail (ou copia para o Teams). O pedido vai dentro do link.
 3. O gestor abre o link, e o pedido cai na aba **Solicitações**. Lá ele aprova ou recusa e clica em **Publicar aprovadas**, que baixa o `escala.json` novo para subir em `dados/`.
 
 A caixa fica no navegador de quem abriu o link. Dois gestores não veem a mesma caixa.
+
+**Folga BH** é a folga paga com hora do banco (código `BH`). Ela entra em qualquer dia de trabalho, não substitui as 2 folgas da semana e não é bloqueada por falta de gente: o portal só avisa. O painel de horas do técnico precisa do PDF da folha anexado. Ao gerar a escala de novo, a folga BH é mantida, a não ser que caia num dia que já virou folga normal.
 
 Uma mudança cabe quando não cria nenhuma quebra de regra, mantém as folgas da semana e não deixa a AT abaixo do mínimo do dia. No fim de semana e feriado, o mínimo é o pedido da AT. No dia útil, é o normal da AT menos a folga de carga.
 
@@ -39,6 +41,7 @@ Ajustes em `dados/configuracao-portal.json`:
 | Campo | O que faz |
 |---|---|
 | `emailGestor` | e-mail que recebe os pedidos (mais de um: separe por vírgula). Fica público, como o resto do repositório |
+| `jornadaDiaria` | horas que cada folga BH desconta do banco. Padrão `"08:24"` (42h por semana em 5 dias) |
 | `folgaDeCarga` | quanto a carga por técnico pode subir num dia útil, em %. Padrão 10 |
 | `maximoServicosPorTecnico` | limite de serviços por técnico por dia (opcional, usado junto com `servicos`) |
 | `servicos` | serviços previstos por AT: `{"LP": {"diaUtil": 145, "sabado": 60, "domingo": 30}}` (opcional) |
