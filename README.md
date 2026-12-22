@@ -43,6 +43,9 @@ Ajustes em `dados/configuracao-portal.json`:
 | `maximoServicosPorTecnico` | limite de serviços por técnico por dia (opcional, usado junto com `servicos`) |
 | `servicos` | serviços previstos por AT: `{"LP": {"diaUtil": 145, "sabado": 60, "domingo": 30}}` (opcional) |
 
+## Modo escuro
+O botão de lua ou sol no topo troca o tema, e a escolha fica salva no navegador. Na primeira vez vale o tema do computador.
+
 ## Banco de horas
 O PDF é lido no navegador de cada pessoa e não é guardado em lugar nenhum.
 
